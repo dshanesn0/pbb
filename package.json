@@ -1,0 +1,9 @@
+{
+  "name": "pbb-the-takeover",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PBB: The Takeover live house. Kuya runs it, housemates join from a link with no account.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

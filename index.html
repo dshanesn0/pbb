@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBB house</title>
+<meta name="claude:search" content="A live, multi-device Pinoy Big Brother style house for a family event called The Takeover. Kuya, the host, sees every housemate moving on the floor plan, sends ready-made voice and text announcements, ticks housemates to give them tasks, and approves their requests and House Points. Players walk between rooms, greet each other, play station games and ask Kuya for approval. Looks like a bright cartoon floor plan with a red and gold reality-show frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e3,#1a0c10);--ink:light-dark(#2a1216,#fbeee6);--panel:light-dark(#ffffff,#2a151b);--line:light-dark(#f0d9c0,#4a2830);--red:#c8102e;--gold:#ffc72c;--blue:#1f8fe0;--mute:light-dark(#7a5a50,#c9a99f);--hi:light-dark(#c8102e,#ffc72c);--ok:#2f9a45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:6px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font:800 26px/1.05 'Baloo 2',system-ui,sans-serif;margin:0}
+header p{margin:0;opacity:.92;font-size:14px}
+header .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header .pill{background:#ffffff26;border-radius:999px;padding:3px 12px;font-weight:800;font-size:14px}
+header button{min-height:36px;background:#ffffff26;color:#fff;border-color:#ffffff55;font-size:14px;padding:4px 10px}
+header a{color:#fff;font-size:13px}
+.eye{width:44px;height:29px;flex:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;padding:10px}
+@media(min-width:901px){body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0}#stage{height:auto!important;min-height:0!important}aside{overflow-y:auto;min-height:0}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;background:#2b1a14;border-radius:14px;overflow:hidden;height:62vh;min-height:380px;border:4px solid var(--gold)}
+#game{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--gold);color:#2a1216;font:800 19px/1.1 'Baloo 2',sans-serif;padding:7px 16px;border-radius:999px;box-shadow:0 3px 0 #0005;white-space:nowrap;pointer-events:none}
+#say{position:absolute;left:12px;right:12px;bottom:12px;background:#000000d0;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;display:none;pointer-events:none}
+#say b{color:var(--gold)}
+#toasts{position:absolute;right:10px;bottom:12px;display:grid;gap:6px;justify-items:end;pointer-events:none;max-width:60%}
+#toasts div{background:#fff;color:#2a1216;border-left:6px solid var(--red);border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 3px 10px #0006}
+#toasts div.ok{border-color:var(--ok)}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:50%}
+button{font:700 15px Nunito,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.tools button{background:#fffffff0;color:#2a1216;border-color:transparent;box-shadow:0 2px 0 #0004;min-height:40px;padding:4px 12px}
+#kmsg{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(560px,92%);background:#111;color:#fff;border:3px solid var(--gold);border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px #000a;display:none;z-index:4;cursor:pointer}
+#kmsg b{display:flex;align-items:center;gap:8px;color:var(--gold);font:800 20px/1.1 'Baloo 2',sans-serif;margin-bottom:4px}
+#kmsg p{margin:0;font-size:17px}
+#auc{position:absolute;left:10px;top:10px;width:min(300px,60%);background:#2a1216ee;color:#fff;border-radius:12px;padding:10px 12px;display:none;z-index:3}
+#auc h3{margin:0;font:800 18px/1.1 'Baloo 2',sans-serif;color:var(--gold)}
+#auc .big{font:800 34px/1 'Baloo 2',sans-serif;margin:4px 0}
+#auc .row{display:flex;gap:6px;flex-wrap:wrap}#auc button{min-height:40px}
+#pad{position:absolute;left:12px;bottom:12px;display:none;grid-template-columns:repeat(3,48px);gap:4px}
+#pad button{background:#ffffffcc;color:#2a1216;border:0;padding:0;font-size:20px;min-height:48px}
+#pad .x{visibility:hidden}
+body.kmode #pad{display:none!important}
+@media(pointer:coarse){#pad{display:grid}#say{left:176px}}
+#modal{position:absolute;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:5}
+#modal[hidden]{display:none}
+#mbox{background:var(--panel);color:var(--ink);border-radius:16px;max-width:600px;width:100%;max-height:100%;overflow:auto;padding:18px 20px;border:4px solid var(--gold);box-shadow:0 8px 30px #0008}
+#mbox h2{font:800 26px/1.1 'Baloo 2',sans-serif;margin:0 0 4px;color:var(--hi)}
+.sub{color:var(--mute);margin:0 0 10px;font-size:14px}
+#mbox p{margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+input,textarea,select{font:16px Nunito,sans-serif;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px}
+#mbox input,#mbox textarea,#mbox select,aside textarea,aside .full{width:100%}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-weight:700;margin:8px 0 3px;font-size:14px}
+.kuya{background:#111;color:#fff;border-radius:12px;padding:14px 16px;margin:6px 0}
+.kuya b{color:var(--gold);display:block;font:800 20px/1.15 'Baloo 2',sans-serif;margin-bottom:4px}
+.kuya i{display:block;margin-top:8px;color:#ddd}
+#mbox.dark{background:#0c0c0c;color:#eee;border-color:#555}
+.tag{display:inline-block;background:var(--gold);color:#2a1216;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.hp{color:var(--hi);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.cards button{min-height:110px;background:var(--red);color:#fff;border-color:var(--gold);font:800 20px 'Baloo 2',sans-serif}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.g3 .w{border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;color:#fff;min-height:52px;display:grid;place-items:center}
+.cell{min-height:64px;border:3px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.sw{color:#fff;font-weight:800;min-height:56px;border:0}
+.callhd{display:flex;align-items:center;gap:10px}
+.light{width:22px;height:22px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 14px #ff2a2a;flex:none;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.light{animation:none}}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--red)}
+.pl{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}.pl li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ac{color:var(--ok);font-weight:800}.rj{color:var(--red);font-weight:800}
+aside{display:grid;gap:8px;align-content:start}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.card h2{font:800 18px/1.1 'Baloo 2',sans-serif;margin:0 0 6px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px}
+.tabs button{min-height:40px;font-size:13.5px;padding:2px 4px;position:relative}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.badge{display:inline-block;background:var(--gold);color:#2a1216;border-radius:999px;padding:0 7px;font-size:12px;margin-left:3px}
+.msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.msgs button{min-height:40px;font-size:13.5px;padding:4px 6px;text-align:left;line-height:1.2}
+.plist{display:grid;gap:3px;max-height:260px;overflow:auto;border:2px solid var(--line);border-radius:10px;padding:4px}
+.plist label{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;padding:4px 6px;border-radius:8px;cursor:pointer;min-height:40px}
+.plist label:hover{background:var(--bg)}
+.plist input{min-height:0;width:20px;height:20px}
+.plist .meta{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--mute);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chips button{min-height:34px;font-size:13px;padding:2px 9px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff9;display:inline-block}
+.on-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#999;margin-right:4px}.on-dot.live{background:var(--ok)}
+.req{border:2px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:4px}
+.req .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.req .note{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.req input{width:90px;min-height:40px}
+.req button{min-height:40px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.tlist li{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.tlist li .t{flex:1}
+.tlist li button{min-height:36px;font-size:13.5px;padding:2px 10px}
+.st{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.st.new{background:var(--gold);color:#2a1216}.st.sent{background:#1f8fe0;color:#fff}.st.done{background:var(--ok);color:#fff}.st.redo{background:var(--red);color:#fff}
+.me{display:flex;gap:10px;align-items:center}
+.me .big{font:800 30px/1 'Baloo 2',sans-serif;color:var(--hi)}
+.hint{color:var(--mute);font-size:13px;margin:0}
+#mini{width:auto;height:min(170px,22vh);max-width:100%;margin:0 auto 6px;aspect-ratio:48/34;display:block;border-radius:8px;cursor:pointer;background:#2b1a14}
+#rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#rooms button{font-size:12.5px;padding:2px 3px;min-height:36px;line-height:1.1}
+#rooms button.here{background:var(--gold);color:#2a1216;border-color:var(--gold)}
+.sw6{display:flex;gap:6px;flex-wrap:wrap}.sw6 button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}.sw6 button.on{border-color:var(--ink)}
+@media(max-width:600px){header{padding:5px 10px;gap:6px;flex-wrap:nowrap}header h1{font-size:18px}header>svg{width:30px;height:auto}header p{font-size:12px}header .right{gap:4px;flex-wrap:nowrap;margin-left:auto}header a,#online{display:none}header .pill{font-size:12px;padding:2px 8px;white-space:nowrap}header button{min-height:32px;font-size:12px;padding:2px 8px}
+#banner{top:auto;bottom:10px;left:auto;right:10px;transform:none;font-size:14px;padding:5px 10px}.tools{left:8px;right:8px;max-width:none;justify-content:center;top:8px}.tools button{min-height:38px;padding:4px 10px;font-size:14px}
+#toasts{top:56px;bottom:auto;right:8px;left:8px;max-width:none;justify-items:center}#kmsg{top:56px!important}#say{left:8px!important;right:8px;bottom:auto;top:56px;font-size:13px}}
+</style></head><body>
+<header>
+<svg class="eye" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/><circle cx="23" cy="14" r="2" fill="#fff"/></svg>
+<div><h1>PBB: The Takeover</h1><p id="sub">Connecting to the Big Brother House…</p></div>
+<div class="right"><span class="pill" id="who">…</span><span class="pill" id="online">0 online</span><button id="voice" type="button">Voice on</button><button id="swap" type="button" hidden>View as player</button><a href="practice.html">Practice (one device)</a></div>
+</header>
+<main>
+<section id="stage">
+<canvas id="game" aria-label="Top-down map of the Big Brother house."></canvas>
+<div id="banner">Big Brother House</div>
+<div class="tools" id="tools"></div>
+<div id="auc"></div>
+<div id="kmsg" role="status" aria-live="polite"></div>
+<div id="pad" aria-label="Movement pad">
+<button class="x" tabindex="-1"></button><button data-d="0,-1" aria-label="Up">▲</button><button class="x" tabindex="-1"></button>
+<button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button>
+</div>
+<div id="say"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden><div id="mbox" role="dialog" aria-modal="true"></div></div>
+</section>
+<aside id="side"><div class="card"><h2>Loading the house…</h2><p class="hint">Connecting to Kuya and the other housemates.</p></div></aside>
+</main>
+<script>
+{
+const T=32,W=48,H=34;
+const rooms=[
+ {n:'Garden & pool',sh:'Garden',x:1,y:1,w:20,h:10,f:['#74c05f','#6cb757'],d:'Fresh air, the pool, and the Fam War board.'},
+ {n:'Task Area',sh:'Task Area',x:22,y:1,w:12,h:10,f:['#f5d58a','#efcd7f'],d:'Kuya\'s big tasks happen on this stage: introductions, the daily task, the Final Key and the Grand Bidding.'},
+ {n:'Game Room',sh:'Game Room',x:35,y:1,w:12,h:10,f:['#5d6574','#575f6d'],d:'House Station: The Three Locks. Solve a word, a number, then the password.'},
+ {n:'Communication Room',sh:'Comms Room',x:1,y:12,w:10,h:9,f:['#9cc2ec','#93bae6'],d:'House Station: Restricted Connection. Rebuild a pattern from Kuya\'s description.'},
+ {n:'Living room',sh:'Living',x:12,y:12,w:17,h:9,f:['#f6e7cf','#efdec3'],d:'The heart of the house. The TV is where Kuya speaks to everyone.'},
+ {n:'Kitchen',sh:'Kitchen',x:30,y:12,w:8,h:9,f:['#ffffff','#e4e9ee'],d:'Stove, island and a full fridge. Cook for everyone.'},
+ {n:'Dining area',sh:'Dining',x:39,y:12,w:8,h:9,f:['#e8c9a0','#e0c095'],d:'One long table so the whole house eats together.'},
+ {n:'Control Room',sh:'Control',x:1,y:22,w:10,h:11,f:['#3b4252','#363c4b'],d:'House Station: Override the System. Find the command sequence and the password.'},
+ {n:'Bedroom',sh:'Bedroom',x:12,y:22,w:9,h:11,f:['#f8c8dc','#f3bed4'],d:'Sleep here to end the day. Kuya sometimes hides secret missions under the pillow.'},
+ {n:'Diary Room',sh:'Diary Room',x:22,y:22,w:6,h:11,f:['#3a1622','#341320'],d:'House Station: Confession Cards. Sit in the chair and talk to Kuya.'},
+ {n:'Observation Room',sh:'Observation',x:29,y:22,w:5,h:11,f:['#283a4a','#243544'],d:'House Station: What\'s Missing? Watch closely.'},
+ {n:'House entrance',sh:'Entrance',x:35,y:22,w:6,h:11,f:['#e9e2f0','#e0d8ea'],d:'The nomination board and the main door. On the last night, the door opens.'},
+ {n:'Secret Room',sh:'Secret Room',x:42,y:22,w:5,h:11,f:['#4a3a10','#42340e'],d:'House Station: The Hidden Rule. You found the golden door.'}
+];
+const doors=[[15,11],[16,11],[25,11],[26,11],[21,5],[21,6],[34,5],[34,6],[42,11],[43,11],[11,15],[11,16],[29,15],[29,16],[38,15],[38,16],[5,21],[6,21],[15,21],[16,21],[11,26],[11,27],[24,21],[25,21],[31,21],[32,21],[39,21],[40,21],[41,27]];
+const STN={diary:'Diary Room',locks:'Game Room',observe:'Observation Room',secret:'Secret Room',comm:'Communication Room',control:'Control Room'};
+const items=[
+ {x:3,y:3,w:9,h:5,k:'pool',s:'Splash! The water is cool. Kuya reminds you: no diving.'},
+ {x:13,y:3,w:1,h:2,k:'lounger',s:'You stretch out on the lounger.'},{x:15,y:3,w:1,h:2,k:'lounger',s:'You stretch out on the lounger.'},
+ {id:'c2',act:'clue',x:15,y:7,w:2,h:2,k:'table',s:'A garden table with a bowl of mangoes.'},
+ {act:'famwar',x:18,y:3,w:2,h:2,k:'famwar',lb:'Open the Fam War board'},
+ {id:'golden',act:'golden',x:12,y:9,k:'envelope',solid:false,lb:'Pick up the golden envelope'},
+ {x:1,y:1,k:'plant'},{x:19,y:1,k:'plant'},{x:1,y:9,k:'plant'},{x:19,y:9,k:'plant'},
+ {act:'stage',x:24,y:2,w:8,h:3,k:'stage',solid:false,lb:'Step onto the Task Stage'},
+ {x:23,y:7,w:3,h:1,k:'table',s:'Task props: costumes, ropes and a stopwatch.'},{x:29,y:7,w:3,h:1,k:'table',s:'Task props: costumes, ropes and a stopwatch.'},
+ {act:'locks',x:38,y:2,w:6,h:1,k:'locks',lb:'Play The Three Locks'},
+ {x:37,y:6,w:2,h:2,k:'table',s:'A puzzle table covered in scratch paper.'},{x:42,y:6,w:2,h:2,k:'table',s:'A puzzle table covered in scratch paper.'},
+ {act:'comm',x:4,y:14,w:3,h:2,k:'commdesk',lb:'Play Restricted Connection'},{x:1,y:19,k:'plant'},{x:9,y:12,k:'plant'},
+ {x:15,y:14,w:10,h:5,k:'rug',solid:false},
+ {act:'tv',x:17,y:12,w:6,h:1,k:'tv',lb:'Watch Kuya on the TV'},
+ {x:16,y:17,w:8,h:1,k:'couch',s:'You sink into the big couch with the others.'},{x:15,y:15,w:1,h:3,k:'couch',s:'You sink into the big couch.'},{x:24,y:15,w:1,h:3,k:'couch',s:'You sink into the big couch.'},
+ {x:18,y:15,w:4,h:1,k:'ctable',s:'Snacks on the coffee table. Someone left the chicharon open.'},
+ {x:27,y:19,k:'plant'},{x:13,y:19,k:'plant'},
+ {x:30,y:12,w:6,h:1,k:'counter',s:'A clean counter. Whoever cooks does not wash up.'},{x:32,y:12,w:2,h:1,k:'stove',s:'Something is cooking. Smells like adobo.'},
+ {id:'c1',act:'clue',x:37,y:12,w:1,h:2,k:'fridge',s:'The fridge is stocked with this week\'s budget.'},{x:32,y:15,w:3,h:2,k:'island',s:'The kitchen island, where everyone ends up chatting.'},
+ {id:'c3',act:'clue',x:41,y:14,w:4,h:4,k:'dtable',s:'Kain na! The whole house gathers here for dinner.'},{x:46,y:13,w:1,h:3,k:'counter',s:'Plates, rice cooker and a jug of iced tea.'},
+ {act:'control',x:2,y:28,w:6,h:2,k:'console',lb:'Play Override the System'},{x:1,y:22,w:4,h:1,k:'screens',s:'Security feeds of every room. Kuya sees all.'},{x:7,y:22,w:3,h:1,k:'screens',s:'Security feeds of every room. Kuya sees all.'},
+ {act:'bed',x:18,y:23,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:18,y:27,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},{act:'bed',x:14,y:30,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:17,y:30,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},
+ {x:12,y:23,w:1,h:2,k:'vanity',s:'A mirror and a lot of skincare.'},
+ {act:'diary',x:24,y:28,w:2,h:2,k:'chair',lb:'Sit in the Diary Room chair'},
+ {x:23,y:32,w:4,h:1,k:'screen',s:'The eye on the screen blinks back at you.'},
+ {act:'observe',x:29,y:32,w:5,h:1,k:'screens',lb:'Play What\'s Missing?'},{x:30,y:26,w:3,h:1,k:'bench',s:'A viewing bench.'},
+ {act:'nominate',x:35,y:25,w:1,h:3,k:'board',lb:'Open the nomination board'},
+ {x:35,y:31,k:'plant'},{x:40,y:31,k:'plant'},
+ {act:'exit',x:37,y:33,w:2,h:1,k:'maindoor',lb:'Try the main door'},
+ {act:'secret',x:44,y:27,k:'pedestal',lb:'Play The Hidden Rule'},{x:42,y:23,k:'plant'},{x:46,y:31,k:'plant'}
+];
+items.forEach(o=>{o.w=o.w||1;o.h=o.h||1});
+
+const grid=[],roomAt=[];
+for(let y=0;y<H;y++){grid.push(new Array(W).fill(1));roomAt.push(new Array(W).fill(-1))}
+rooms.forEach((r,i)=>{for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){grid[y][x]=0;roomAt[y][x]=i}});
+doors.forEach(([x,y])=>{grid[y][x]=3});
+items.forEach(o=>{if(o.solid!==false)for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)grid[y][x]=2});
+const walk=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(grid[y][x]===0||grid[y][x]===3);
+
+/* ---------- static map ---------- */
+const map=document.createElement('canvas');map.width=W*T;map.height=H*T;
+const m=map.getContext('2d');
+const rr=(c,x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()};
+const circ=(c,x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill()};
+function eye(c,cx,cy,r){c.beginPath();c.moveTo(cx-r,cy);c.quadraticCurveTo(cx,cy-r*.95,cx+r,cy);c.quadraticCurveTo(cx,cy+r*.95,cx-r,cy);c.fillStyle='#fff';c.fill();circ(c,cx,cy,r*.38,'#1f8fe0');circ(c,cx,cy,r*.18,'#111');circ(c,cx-r*.12,cy-r*.12,r*.08,'#fff')}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+m.fillStyle='#2b1a14';m.fillRect(0,0,W*T,H*T);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ const g=grid[y][x],X=x*T,Y=y*T;
+ if(g===1){m.fillStyle='#f1dcc2';m.fillRect(X,Y,T,T);if(y+1<H&&grid[y+1][x]!==1){m.fillStyle='#c9a988';m.fillRect(X,Y+T-9,T,9)}continue}
+ const ri=roomAt[y][x];
+ if(g===3){m.fillStyle='#e2c9a5';m.fillRect(X,Y,T,T);continue}
+ if(ri<0)continue;
+ const r=rooms[ri];m.fillStyle=r.f[(x+y)%2];m.fillRect(X,Y,T,T);
+ if(ri===0)for(let i=0;i<3;i++){m.fillStyle='#5aa848';m.fillRect(X+rnd()*28,Y+rnd()*28,3,5)}
+}
+/* golden door */
+rr(m,41*T+3,27*T+2,T-6,T-4,4,'#ffc72c');rr(m,41*T+7,27*T+6,T-14,T-12,3,'#e0a800');circ(m,41*T+T-10,27*T+T/2,2.5,'#7a5200');
+function drawItem(c,o){
+ const X=o.x*T,Y=o.y*T,w=o.w*T,h=o.h*T;
+ switch(o.k){
+ case 'pool':rr(c,X,Y,w,h,12,'#f3f7f9');rr(c,X+9,Y+9,w-18,h-18,9,'#27b7e0');c.strokeStyle='#ffffff77';c.lineWidth=2;
+  for(let j=0;j<3;j++)for(let i=0;i<6;i++){const sx=X+24+i*42+(j%2)*18,sy=Y+38+j*36;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(sx+10,sy-7,sx+20,sy);c.stroke()}
+  c.strokeStyle='#c9d3d8';c.lineWidth=3;c.beginPath();c.moveTo(X+w-30,Y+6);c.lineTo(X+w-30,Y+26);c.moveTo(X+w-18,Y+6);c.lineTo(X+w-18,Y+26);c.stroke();break;
+ case 'plant':circ(c,X+16,Y+18,10,'#8a5a3b');circ(c,X+11,Y+13,8,'#2f9a45');circ(c,X+21,Y+12,8,'#3aae52');circ(c,X+16,Y+8,7,'#45bf5d');break;
+ case 'lounger':rr(c,X+4,Y+2,w-8,h-4,6,'#fff');for(let i=0;i<4;i++)rr(c,X+6,Y+8+i*13,w-12,5,2,'#ffc72c');break;
+ case 'table':rr(c,X+3,Y+3,w-6,h-6,8,'#9a6638');rr(c,X+6,Y+5,w-12,h-12,6,'#b9824f');break;
+ case 'stage':rr(c,X,Y,w,h,12,'#ffc72c');rr(c,X+6,Y+6,w-12,h-12,9,'#d7263d');c.fillStyle='#fff';c.font="800 26px 'Baloo 2',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText('TASK STAGE',X+w/2,Y+h/2+2);break;
+ case 'famwar':rr(c,X,Y,w,h,6,'#5c2a12');rr(c,X+4,Y+4,w-8,h-8,4,'#1f8fe0');c.fillStyle='#fff';c.font="800 15px 'Baloo 2',sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText('FAM',X+w/2,Y+h/2-8);c.fillText('WAR',X+w/2,Y+h/2+9);break;
+ case 'locks':rr(c,X,Y+2,w,h-6,5,'#2b2f38');for(let i=0;i<3;i++){const cx=X+w/6+i*w/3;c.strokeStyle='#ffc72c';c.lineWidth=3;c.beginPath();c.arc(cx,Y+11,6,Math.PI,0);c.stroke();rr(c,cx-8,Y+11,16,12,3,'#ffc72c')}break;
+ case 'commdesk':rr(c,X+2,Y+2,w-4,h-4,8,'#9a6638');rr(c,X+w/2-3,Y-6,6,h+12,2,'#eef3f8');circ(c,X+16,Y+h/2,6,'#1f8fe0');circ(c,X+w-16,Y+h/2,6,'#c8102e');break;
+ case 'console':{rr(c,X,Y,w,h,8,'#1d2129');rr(c,X+6,Y+5,w-12,14,4,'#1f8fe0');const cols=['#c8102e','#1f8fe0','#2fa35b','#ffc72c'];for(let i=0;i<8;i++)circ(c,X+18+i*22,Y+38,6,cols[i%4]);break}
+ case 'screens':for(let i=0;i<o.w;i++){rr(c,X+i*T+2,Y+3,T-4,h-8,3,'#111');rr(c,X+i*T+5,Y+6,T-10,h-14,2,['#1d4fa8','#2a6a3a','#6a2a4a','#5a4a1a'][i%4])}break;
+ case 'pedestal':circ(c,X+16,Y+16,15,'#a77b00');circ(c,X+16,Y+16,11,'#ffc72c');rr(c,X+9,Y+10,14,12,2,'#fff7d6');break;
+ case 'bench':rr(c,X+2,Y+9,w-4,h-18,6,'#c8102e');rr(c,X,Y+4,6,h-8,2,'#444');rr(c,X+w-6,Y+4,6,h-8,2,'#444');break;
+ case 'bed':rr(c,X+2,Y+2,w-4,h-4,6,'#6b4a35');rr(c,X+5,Y+5,w-10,h-10,5,o.c);rr(c,X+9,Y+8,w-18,15,6,'#fff');c.fillStyle='#ffffff55';c.fillRect(X+5,Y+30,w-10,4);break;
+ case 'rug':rr(c,X+4,Y+4,w-8,h-8,26,'#ffc72c');rr(c,X+12,Y+12,w-24,h-24,20,'#d7263d');eye(c,X+w/2,Y+h/2+4,30);break;
+ case 'tv':rr(c,X,Y+3,w,h-10,4,'#111');rr(c,X+5,Y+6,w-10,h-16,2,'#1d4fa8');eye(c,X+w/2,Y+h/2-2,9);break;
+ case 'couch':rr(c,X+1,Y+1,w-2,h-2,10,'#a3122a');rr(c,X+5,Y+5,w-10,h-10,8,'#e0303f');c.fillStyle='#a3122a';
+  if(w>h)for(let i=1;i<o.w;i++)c.fillRect(X+i*T-1,Y+6,2,h-12);else for(let i=1;i<o.h;i++)c.fillRect(X+6,Y+i*T-1,w-12,2);break;
+ case 'ctable':rr(c,X+2,Y+6,w-4,h-12,8,'#7fc4d6');rr(c,X+6,Y+9,w-12,h-18,6,'#b5e2ee');circ(c,X+30,Y+16,5,'#f5a623');circ(c,X+90,Y+16,5,'#c8102e');break;
+ case 'counter':rr(c,X,Y,w,h,3,'#8b95a0');rr(c,X+2,Y+2,w-4,h-6,3,'#e7ecef');break;
+ case 'stove':rr(c,X+2,Y+2,w-4,h-6,3,'#222');for(let i=0;i<4;i++)circ(c,X+12+i*14,Y+14,5,'#666');circ(c,X+26,Y+14,4,'#f36b2b');break;
+ case 'fridge':rr(c,X+2,Y+2,w-4,h-4,5,'#dfe6ea');c.fillStyle='#9aa6ad';c.fillRect(X+4,Y+24,w-8,2);c.fillRect(X+w-9,Y+8,3,12);c.fillRect(X+w-9,Y+32,3,18);break;
+ case 'island':rr(c,X,Y,w,h,8,'#8d6e63');rr(c,X+4,Y+4,w-8,h-8,6,'#f4f1ea');circ(c,X+30,Y+30,8,'#f5a623');circ(c,X+48,Y+34,7,'#7cb342');break;
+ case 'dtable':for(let i=0;i<o.w;i++){rr(c,X+i*T+8,Y-11,16,10,3,'#7a4a28');rr(c,X+i*T+8,Y+h+1,16,10,3,'#7a4a28')}
+  for(let j=0;j<o.h;j++){rr(c,X-11,Y+j*T+8,10,16,3,'#7a4a28');rr(c,X+w+1,Y+j*T+8,10,16,3,'#7a4a28')}
+  rr(c,X+2,Y+2,w-4,h-4,10,'#9b6a3f');for(let i=0;i<o.w;i++){circ(c,X+i*T+16,Y+14,7,'#fff');circ(c,X+i*T+16,Y+h-14,7,'#fff')}circ(c,X+w/2,Y+h/2,14,'#f5a623');break;
+ case 'vanity':rr(c,X+2,Y+2,w-4,h-4,6,'#e98bb5');circ(c,X+16,Y+20,9,'#d7f3fb');circ(c,X+16,Y+46,4,'#fff');break;
+ case 'chair':rr(c,X+2,Y-4,w-4,h+2,16,'#ffc72c');rr(c,X+7,Y+1,w-14,h-8,13,'#a3122a');rr(c,X+12,Y+h*.45,w-24,h*.42,9,'#e0303f');break;
+ case 'screen':rr(c,X+2,Y+3,w-4,h-6,4,'#111');eye(c,X+w/2,Y+h/2,18);break;
+ case 'board':rr(c,X+2,Y,w-4,h,4,'#c9a06a');for(let i=0;i<5;i++)rr(c,X+8,Y+8+i*17,16,12,2,'#fff');break;
+ case 'maindoor':rr(c,X,Y,w,h,3,'#5c2a12');rr(c,X+3,Y+3,w/2-4,h-6,2,'#8b4a24');rr(c,X+w/2+1,Y+3,w/2-4,h-6,2,'#8b4a24');circ(c,X+w/2-6,Y+h/2,3,'#ffc72c');circ(c,X+w/2+6,Y+h/2,3,'#ffc72c');break;
+ }
+}
+items.forEach(o=>{if(o.k!=='envelope')drawItem(m,o)});
+
+/* ---------- minimap base ---------- */
+const MS=4,mb=document.createElement('canvas');mb.width=W*MS;mb.height=H*MS;const mbc=mb.getContext('2d');
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=grid[y][x],ri=roomAt[y][x];
+ mbc.fillStyle=g===1?'#6b4a3a':g===3?'#e2c9a5':ri>=0?rooms[ri].f[0]:'#2b1a14';mbc.fillRect(x*MS,y*MS,MS,MS);
+ if(g===2){mbc.fillStyle='#00000035';mbc.fillRect(x*MS,y*MS,MS,MS)}}
+mbc.fillStyle='#27b7e0';mbc.fillRect(3*MS+2,3*MS+2,9*MS-4,5*MS-4);mbc.fillStyle='#ffc72c';mbc.fillRect(41*MS,27*MS,MS,MS);
+
+
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+const COLS=['#e94f8a','#1f8fe0','#ffc72c','#2fa35b','#9b59d0','#f36b2b','#14b8a6','#c8102e','#6d4c41','#3f51b5'];
+const SKIN=['#c98d5f','#b77b4f','#e0ac7d','#a86f45','#d79c6c','#c4875a','#8d5a36'],HAIR=['#2b1a12','#111','#4a2a16','#5a2e14','#222','#7a4a2a'];
+const ROLES=[['m','parent','Dad'],['f','parent','Mom'],['m','child','Son'],['f','child','Daughter']];
+const roleOf=h=>(ROLES.find(r=>r[0]===h.g&&r[1]===h.a)||ROLES[0])[2];
+function randTile(ri){const r=rooms[ri];for(let i=0;i<300;i++){const x=r.x+Math.floor(Math.random()*r.w),y=r.y+Math.floor(Math.random()*r.h);if(walk(x,y))return[x,y]}return null}
+function findNear(tx,ty){for(let r=0;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(walk(tx+dx,ty+dy))return[tx+dx,ty+dy]}return null}
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function bfs(sx,sy,tx,ty){
+ if(!walk(tx,ty))return[];
+ if(!walk(sx,sy)){const n=findNear(sx,sy);if(!n)return[];[sx,sy]=n}
+ const prev=new Int32Array(W*H).fill(-1),q=[sy*W+sx];prev[sy*W+sx]=sy*W+sx;let qi=0;
+ while(qi<q.length){const cu=q[qi++],cx=cu%W,cy=(cu-cx)/W;if(cx===tx&&cy===ty)break;
+  for(const[dx,dy]of D8){const nx=cx+dx,ny=cy+dy;if(!walk(nx,ny))continue;if(dx&&dy&&(!walk(cx+dx,cy)||!walk(cx,cy+dy)))continue;const id=ny*W+nx;if(prev[id]>=0)continue;prev[id]=cu;q.push(id)}}
+ const end=ty*W+tx;if(prev[end]<0)return[];
+ const path=[];let c=end;while(c!==sy*W+sx){path.push([c%W,Math.floor(c/W)]);c=prev[c]}return path.reverse()}
+const R=.3;
+const hit=(x,y)=>!walk(Math.floor(x-R),Math.floor(y-R))||!walk(Math.floor(x+R),Math.floor(y-R))||!walk(Math.floor(x-R),Math.floor(y+R))||!walk(Math.floor(x+R),Math.floor(y+R));
+function follow(h,sp,dt){if(!h.path.length){h.moving=false;return}const[tx,ty]=h.path[0],gx=tx+.5,gy=ty+.5,dx=gx-h.x,dy=gy-h.y,d=Math.hypot(dx,dy),st=sp*dt;if(d<=st){h.x=gx;h.y=gy;h.path.shift()}else{h.x+=dx/d*st;h.y+=dy/d*st}if(Math.abs(dx)>.01)h.dir=dx<0?-1:1;h.moving=true;h.step+=dt*12}
+const roomOf=(x,y)=>roomAt[Math.floor(y)]?.[Math.floor(x)]??-1;
+
+/* ---------- content ---------- */
+const STG={diary:'Confession Cards',locks:'The Three Locks',observe:'What\'s Missing?',secret:'The Hidden Rule',comm:'Restricted Connection',control:'Override the System'};
+const CALLS={truth:['Truth Call',20,['What is your most embarrassing family memory?','Who in the family makes you laugh the most, and why?','What is the best gift you have ever received?','What Christmas food could you eat every single day?','Which family member would you bring to a deserted island?']],
+ dare:['Dare Call',30,['Sing the first line of a Christmas song out loud.','Do your best Kuya voice and announce that dinner is ready.','Strike a pose like a parol for 10 seconds.','Say “Maligayang Pasko” in three different voices.']],
+ confess:['Confession Call',25,['Confess one thing you have never told the family.','Confess the last thing you secretly snacked on.','Confess your biggest fear inside the House.','Confess who you think will win, and why.']],
+ mic:['Pass-the-Mic Call',20,['Name your most likely family prankster. They answer next.','Name who gives the best hugs.','Name the best cook in the family.']],
+ flash:['Flash Call',40,['First to show Kuya something red!','Grab something round and hold it up!','Find a spoon!']],
+ whisper:['Whisper Call',50,['Get someone to say “Maraming salamat po” in the next 10 minutes.','Make someone laugh without saying a word.','Get someone to give you a high five.']]};
+// task kinds: [label for Kuya, player text, where, default HP, family award]
+const TK={intro:['Introduce yourself (Task Stage)','Introduce yourself on the Task Stage','stage',50,0],
+ family:['Family identity (Living room TV)','Build your family identity at the TV','tv',100,1],
+ golden:['Find the golden envelope (Garden)','Find the golden envelope in the garden','golden',50,1],
+ daily:['Daily task: 3 clues (Task Stage)','Daily task: find 3 clues, then answer on the stage','stage',100,0],
+ mission:['Secret mission (Bedroom pillow)','Secret mission: check under your pillow','bed',75,0],
+ stations:['House Stations: any 3','House Stations: play any 3 of the 6','station',0,0],
+ 'st-diary':['Station: Diary Room','Play Confession Cards in the Diary Room','diary',0,0],
+ 'st-locks':['Station: Game Room','Play The Three Locks in the Game Room','locks',0,0],
+ 'st-observe':['Station: Observation Room','Play What\'s Missing? in the Observation Room','observe',0,0],
+ 'st-secret':['Station: Secret Room','Play The Hidden Rule in the Secret Room','secret',0,0],
+ 'st-comm':['Station: Communication Room','Play Restricted Connection in the Communication Room','comm',0,0],
+ 'st-control':['Station: Control Room','Play Override the System in the Control Room','control',0,0],
+ famwar:['Fam War (Garden board)','Fam War with your family at the Garden board','famwar',0,1],
+ nominate:['Nomination Night (Entrance)','Nomination Night at the Entrance board','nominate',0,0],
+ finalkey:['The Final Key (Task Stage)','The Final Key on the Task Stage','stage',150,0],
+ finalfam:['Final Fam War (Garden board)','Final Fam War at the Garden board','famwar',200,1],
+ goto:['Go to a room','Go to the room Kuya named',null,0,0],
+ custom:['Custom task (type it below)','A task from Kuya',null,0,0]};
+Object.keys(CALLS).forEach(k=>TK['call-'+k]=['Kuya Call: '+CALLS[k][0],'Kuya Call: '+CALLS[k][0],null,CALLS[k][1],0]);
+const GREETS=['Hi!','Kumusta?','Good morning!','Good luck!','Galingan natin!','Salamat!','Congrats!','Tara, kain!','Merry Christmas!','Sorry!','Wave'];
+const ASKS=[['hint','Ask Kuya for a hint'],['pass','Kuya, pass (skip a task)'],['callon','Request a Kuya Call on another housemate'],['diary','Request to talk in the Diary Room'],['break','Request a short break'],['other','Something else']];
+const MSGS=[
+ ['Story','MISSING teaser','MISSING. A number of individuals have reportedly disappeared. Their whereabouts remain unknown. However, an unidentified message was received: The house is ready. The housemates have been selected.'],
+ ['Story','Selection complete','THE SELECTION IS COMPLETE. You may not know where you are. You may not understand why you were chosen. But one thing is certain: you are now part of something bigger than yourselves. From this moment forward, you will be known as HOUSEMATES. Welcome to the Big Brother House.'],
+ ['Day','Day 1 begins','Good morning, housemates. This is Day 1, The Abduction. Introduce yourselves on the Task Stage, then build your family identity at the TV.'],
+ ['Day','Day 2 begins','Good morning, housemates. This is Day 2, The House Challenges. Find the hidden clues, visit three House Stations, and get ready for Fam War.'],
+ ['Day','Day 3 begins','Good morning, housemates. This is Day 3, The Grand Finale. Unlock the Final Key and fight for your family in the Final Fam War.'],
+ ['House','Gather in the Living room','Housemates, please proceed to the Living room.'],
+ ['House','Gather at the Task Stage','Housemates, please gather at the Task Stage.'],
+ ['House','Golden envelope','Housemates, a golden envelope is hidden somewhere in the garden. The first family to find it gets a head start.'],
+ ['House','Fam War begins','Housemates, Fam War begins now. Families, report to the Fam War board in the garden.'],
+ ['House','Nomination Night','Housemates, Nomination Night begins. Cast your nominations at the Entrance board.'],
+ ['House','Kuya is calling','Kuya is calling. Housemates, stay alert.'],
+ ['House','Lights out','Housemates, lights out in ten minutes. Please proceed to the Bedroom.'],
+ ['House','Be kind reminder','Housemates, remember: be kind, keep it family-friendly, and you can always say, Kuya, pass.'],
+ ['House','Well done','Well done, housemates. Kuya is proud of you.'],
+ ['Finale','Earning closed','Housemates, the earning period is officially closed.'],
+ ['Finale','Grand Bidding','Housemates, the Grand Bidding is about to begin. Your House Points are now your bidding money.'],
+ ['Finale','House is closed','THE HOUSE IS NOW CLOSED. Housemates, your journey inside the Big Brother House has finally come to an end. You entered as individuals, but you became competitors, teammates, and part of something unforgettable. Every moment has been recorded. And now, the doors are finally opening. HOUSEMATES, YOU ARE FREE TO GO. This is Big Brother. Signing off.']];
+const DAYN=[null,'Day 1 · The Abduction','Day 2 · The House Challenges','Day 3 · The Grand Finale'];
+
+/* ---------- shared state ---------- */
+let mode='loading',owner=false,room=null,db=null,user=null,tts=null,voiceOn=true;
+const store={get(k,d){try{const v=localStorage.getItem('pbbl-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pbbl-'+k,JSON.stringify(v))}catch(e){}}};
+function freshS(){return{v:1,day:1,fams:[],members:{},tasks:{},dec:{},log:[],closed:false,golden:null,auction:null,ended:false}}
+let S=freshS(),stateReady=false;
+const others=new Map();
+let me=null,cur=null,curRoom=-1,near=null,nearMate=null,goal=null,msgT=0,ov=false;
+const keys=new Set();let pad=[0,0];
+
+/* ---------- small UI ---------- */
+const say=$('say'),banner=$('banner');
+function sayMsg(html,t){say.style.display='block';say.innerHTML=html;msgT=t||4}
+function toast(text,ok){const d=document.createElement('div');d.textContent=text;if(ok)d.className='ok';$('toasts').appendChild(d);setTimeout(()=>d.remove(),5000)}
+async function speak(text){if(!voiceOn||!text)return;try{if(tts){await tts.speak(String(text).slice(0,1900),{voice:'rounded',rate:.95,language:'en'})}else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(String(text));u.rate=.95;u.pitch=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
+let kmT=null;
+function showKuya(text){const k=$('kmsg');k.innerHTML='<b><svg width="30" height="20" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/></svg>Kuya</b><p></p>';k.querySelector('p').textContent=text;k.style.display='block';clearTimeout(kmT);kmT=setTimeout(()=>k.style.display='none',Math.min(25000,4000+text.length*70));speak(text)}
+$('kmsg').addEventListener('click',()=>{$('kmsg').style.display='none'});
+$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'Voice on':'Voice off';if(!voiceOn){try{tts?.stop();speechSynthesis?.cancel()}catch(e){}}});
+const mbox=$('mbox');let mTimer=null;
+const modalOpen=()=>!$('modal').hidden;
+function openM(html,mount,dark){clearInterval(mTimer);mbox.className=dark?'dark':'';mbox.innerHTML=html;$('modal').hidden=false;keys.clear();pad=[0,0];if(me)me.path=[];goal=null;say.style.display='none';mount&&mount(mbox);const f=mbox.querySelector('input,textarea,.pri,button');f&&f.focus({preventScroll:true});mbox.scrollTop=0}
+function closeM(){clearInterval(mTimer);$('modal').hidden=true;mbox.innerHTML='';refresh()}
+const on=(sel,fn)=>{const el=mbox.querySelector(sel);if(el)el.onclick=fn;return el};
+const kuya=(t,b,i)=>`<div class="kuya"><b>${t}</b>${b}${i?`<i>${i}</i>`:''}</div>`;
+function msgM(title,body){openM(`<h2>${title}</h2>${body}<div class="row"><button class="pri" data-x>Okay, Kuya</button></div>`,()=>on('[data-x]',closeM))}
+
+/* ---------- members helpers (shared) ---------- */
+const mem=pid=>S.members[pid]||null;
+const famName=f=>S.fams[f]?.name||'No family yet';
+const nameOf=pid=>mem(pid)?.n||[...others.values()].find(a=>a.pid===pid)?.n||'Housemate';
+function onlinePids(){const s=new Set();others.forEach(a=>s.add(a.pid));return s}
+
+/* ================= PLAYER ================= */
+const PK=k=>k+'-'+(me?.pid||'x');
+let mySay=null,myBid=null,lastPush=0,lastPos='';
+function myReqs(){const d=S.dec;return store.get(PK('reqs'),[]).filter(r=>!d[r.id]).slice(-6)}
+function pushPresence(force){if(!room||mode!=='player'||!me)return;const now=performance.now();const pos=me.x.toFixed(2)+','+me.y.toFixed(2)+(me.moving?1:0);if(!force&&(now-lastPush<110||pos===lastPos))return;lastPush=now;lastPos=pos;
+ room.presence({role:'player',pid:me.pid,n:me.n,g:me.g,a:me.a,c:me.c,hr:me.hr,sk:me.sk,x:+me.x.toFixed(2),y:+me.y.toFixed(2),d:me.dir,mv:me.moving?1:0,rm:curRoom,say:mySay,reqs:myReqs(),bid:myBid}).catch(()=>{})}
+function myTasks(){return S.tasks[me?.pid]||[]}
+function tStatus(t){const subs=store.get(PK('subs'),{})[t.id]||[];for(const rid of subs){const d=S.dec[rid];if(d&&d.ok)return'done'}if(t.k==='goto'&&store.get(PK('arrived'),{})[t.id])return'done';const last=subs[subs.length-1];if(last&&!S.dec[last])return'sent';return subs.length?'redo':'new'}
+const ST={new:'To do',sent:'Waiting for Kuya',done:'Approved',redo:'Declined, try again'};
+function taskText(t){if(t.k==='goto')return'Go to the '+(rooms[t.arg]?.n||'room Kuya named');if(t.k==='custom'||t.k.startsWith('call-'))return t.t||TK[t.k][1];return TK[t.k]?.[1]||t.t||'Task'}
+function submit(t,amt,note,data,label){const subs=store.get(PK('subs'),{});const list=subs[t.id]||[];const rid=t.id+'.'+(list.length+1);list.push(rid);subs[t.id]=list;store.set(PK('subs'),subs);
+ const reqs=store.get(PK('reqs'),[]);reqs.push({id:rid,k:t.k,t:(label||taskText(t)).slice(0,90),amt:amt|0,fam:TK[t.k]?.[4]||0,note:String(note||'').slice(0,220),data:data||null,ts:Date.now()});store.set(PK('reqs'),reqs.slice(-14));
+ pushPresence(true);toast('Sent to Kuya for approval');refresh()}
+function ask(kind,note,target){const id='ask'+Date.now().toString(36);const reqs=store.get(PK('reqs'),[]);const lbl=(ASKS.find(a=>a[0]===kind)||ASKS[5])[1];reqs.push({id,k:'ask',t:lbl+(target?': '+nameOf(target):''),amt:0,fam:0,note:String(note||'').slice(0,220),data:target?{target,kind}:{kind},ts:Date.now()});store.set(PK('reqs'),reqs.slice(-14));pushPresence(true);toast('Your request went to Kuya');refresh()}
+function findTask(pred){return myTasks().find(t=>pred(t)&&tStatus(t)!=='done'&&tStatus(t)!=='sent')}
+const seenDec=new Set(store.get('seendec',[]));
+let seenTasks=null;
+function playerOnState(){if(!me)return;
+ // decisions
+ store.get(PK('reqs'),[]).forEach(r=>{const d=S.dec[r.id];if(d&&!seenDec.has(r.id)){seenDec.add(r.id);store.set('seendec',[...seenDec].slice(-300));toast(d.ok?`Kuya approved: ${r.t}${d.amt?` (+${d.amt} HP${r.fam?' each':''})`:''}`:`Kuya declined: ${r.t}${d.note?' · '+d.note:''}`,d.ok)}});
+ // new tasks
+ const ids=myTasks().map(t=>t.id);if(seenTasks===null){seenTasks=new Set(store.get(PK('seent'),[]))}
+ const fresh=myTasks().filter(t=>!seenTasks.has(t.id));fresh.forEach(t=>seenTasks.add(t.id));store.set(PK('seent'),[...seenTasks].slice(-300));
+ if(fresh.length){const call=fresh.find(t=>t.k.startsWith('call-'));if(call&&!modalOpen())kuyaCallPopup(call);else{toast('New task from Kuya: '+taskText(fresh[0]));}}
+ if(S.ended&&!store.get(PK('closed'),false)&&!modalOpen()){store.set(PK('closed'),true);closingM()}
+ renderAuction();pushPresence(true)}
+
+/* ---------- player actions at items ---------- */
+const CLUES={c1:'Clue 1 of 3: I show a stable, a manger and a star.',c2:'Clue 2 of 3: Families set me up by the door or under the tree.',c3:'Clue 3 of 3: My name has 5 letters and starts with B.'};
+function visible(o){if(!o)return false;if(o.k==='envelope')return mode==='kuya'?S.golden==='open':(S.golden==='open'&&!!findTask(t=>t.k==='golden'));return true}
+function nearest(p){let best=null,bd=.95;for(const o of items){if(!o.s&&!o.act)continue;if(!visible(o))continue;const cx=Math.max(o.x,Math.min(p.x,o.x+o.w)),cy=Math.max(o.y,Math.min(p.y,o.y+o.h)),d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=o}}return best}
+const label={pool:'Swim in the pool',lounger:'Lie on the lounger',table:'Look at the table',couch:'Sit on the couch',ctable:'Grab a snack',counter:'Use the counter',stove:'Cook',fridge:'Open the fridge',island:'Hang out at the island',dtable:'Sit for dinner',vanity:'Use the vanity',screen:'Look at the screen',screens:'Watch the monitors',bench:'Sit down'};
+function lbl(o){if(o.act==='clue'&&findTask(t=>t.k==='daily')&&!store.get(PK('clues'),{})[o.id])return'Search for a clue';return o.lb||label[o.k]||'Look'}
+function showPrompt(){if(near){say.style.display='block';say.innerHTML='<b>E</b> / Interact: '+esc(lbl(near))}else if(nearMate){say.style.display='block';say.innerHTML='<b>E</b> / Interact: greet '+esc(nearMate.n)}else say.style.display='none'}
+function interact(){if(modalOpen()||mode!=='player')return;if(near)return doAct(near);if(nearMate)return greetM(nearMate.pid);sayMsg('Walk up to something or someone first.',2.5)}
+function noTask(where){msgM(where,kuya('Kuya:','There is nothing for you here yet. Wait for Kuya to give you a task.'))}
+function doAct(o){const a=o.act;
+ if(!a){sayMsg('<b>'+esc(me.n)+'</b> · '+esc(o.s),4);return}
+ if(STN[a]){const spec=findTask(t=>t.k==='st-'+a);const any=findTask(t=>t.k==='stations');const visits=store.get(PK('visits'),[]);
+  if(visits.includes(a)&&!spec)return msgM(STN[a],'<p>You already played this station.</p>');
+  if(spec)return station(a,spec);if(any){if(visits.length>=3)return msgM(STN[a],'<p>You have used all 3 station visits.</p>');return station(a,any)}return noTask(STN[a])}
+ switch(a){
+ case 'stage':{const t=findTask(t=>['intro','daily','finalkey'].includes(t.k));if(!t)return noTask('Task Stage');return({intro:introTask,daily:dailyTask,finalkey:finalKey})[t.k](t)}
+ case 'tv':{const t=findTask(t=>t.k==='family');if(t)return famForm(t);return msgM('The TV',kuya('Kuya on the TV:',S.log.length?esc(S.log[S.log.length-1].t):'Welcome to the Big Brother House.'))}
+ case 'famwar':{const t=findTask(t=>t.k==='famwar'||t.k==='finalfam');if(!t)return noTask('Fam War board');return t.k==='famwar'?famWar(t):finalFam(t)}
+ case 'golden':{const t=findTask(t=>t.k==='golden');if(!t)return;submit(t,TK.golden[3],'Found the golden envelope!');return msgM('The golden envelope',kuya('PLOT TWIST.','You found it! Kuya will confirm your family\'s head start. Look for the golden door near the entrance.'))}
+ case 'clue':{const t=findTask(t=>t.k==='daily');if(!t){sayMsg('<b>'+esc(me.n)+'</b> · '+esc(o.s),4);return}const c=store.get(PK('clues'),{});c[o.id]=1;store.set(PK('clues'),c);const n=Object.keys(c).length;refresh();return msgM('You found a clue!',kuya('Kuya\'s note:',CLUES[o.id])+`<p>${n<3?`${3-n} more hidden around the house: the Kitchen, the Garden and the Dining area.`:'You have all three. Take your answer to the Task Stage.'}</p>`)}
+ case 'bed':{const t=findTask(t=>t.k==='mission');if(t)return mission(t);return msgM('The Bedroom','<p>You lie down for a quick rest. Kuya will wake you when it\'s time.</p>')}
+ case 'nominate':{const t=findTask(t=>t.k==='nominate');if(!t)return noTask('Nomination board');return nominate(t)}
+ case 'exit':return S.ended?closingM():msgM('The main door',kuya('Kuya:',esc(me.n)+', the main door stays closed until the house is officially closed.'))
+ }}
+function introTask(t){const qs=['What makes you a worthy housemate?','What is your strategy inside the House?','What kind of family member will you be?','What will be your biggest challenge?'];
+ openM(`<p class="sub">Task from Kuya · up to <span class="hp">50 HP</span></p><h2>Get to Know Your Housemates</h2><p>Give your PBB-style introduction. Example: “I'm worthy because I never give up on my family.”</p>${qs.map((q,i)=>`<label for="q${i}">${q}</label><textarea id="q${i}" maxlength="200"></textarea>`).join('')}<div class="row"><button class="pri" data-s>Send to Kuya</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{const a=qs.map((q,i)=>m.querySelector('#q'+i).value.trim());if(a.some(x=>!x)){m.querySelector('[data-s]').textContent='Answer all four first';return}submit(t,50,a.map((x,i)=>(i+1)+'. '+x).join('\n').slice(0,220));msgM('Sent!',kuya('Kuya:','Thank you, '+esc(me.n)+'. Kuya will review your introduction.'))})})}
+function famForm(t){openM(`<p class="sub">Task from Kuya · <span class="hp">100 HP per member</span> if Kuya approves</p><h2>Build your family identity</h2><p>Your family: <b>${esc(famName(mem(me.pid)?.fam))}</b></p><label for="fn">Family name</label><input id="fn" maxlength="28" placeholder="Example: Lilian's Echelon"><label for="fs">Slogan</label><input id="fs" maxlength="60" placeholder="Example: Sama-sama, panalo!"><label for="fy">Symbol</label><select id="fy">${['Parol','Star','Crown','Heart','Eye','Fire'].map(s=>`<option>${s}</option>`).join('')}</select><div class="row"><button class="pri" data-s>Present to Kuya</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{const n=m.querySelector('#fn').value.trim(),s=m.querySelector('#fs').value.trim();if(!n||!s){m.querySelector('[data-s]').textContent='Add a name and slogan';return}submit(t,100,`${n} · “${s}” · ${m.querySelector('#fy').value}`,{name:n.slice(0,28),slogan:s.slice(0,60),sym:m.querySelector('#fy').value});closeM()})})}
+function dailyTask(t){const c=store.get(PK('clues'),{});const got=['c1','c2','c3'].filter(k=>c[k]);
+ if(got.length<3)return msgM('Daily task: The Collective House',`<p>Kuya hid three clues: in the Kitchen, the Garden and the Dining area. You have ${got.length} of 3.</p>${got.map(k=>`<p>• ${CLUES[k]}</p>`).join('')}`);
+ openM(`<p class="sub">Daily task · <span class="hp">100 HP</span></p><h2>The Collective House</h2>${got.map(k=>`<p>• ${CLUES[k]}</p>`).join('')}<label for="ans">Your answer</label><input id="ans" maxlength="20" autocomplete="off"><p id="fb" class="sub"></p><div class="row"><button class="pri" data-s>Answer</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{const v=m.querySelector('#ans').value.trim();if(v.toUpperCase()==='BELEN'){submit(t,100,'Answered: '+v);msgM('Correct!',kuya('Kuya:','The answer is BELEN. Kuya will confirm your 100 HP.'))}else m.querySelector('#fb').textContent='Not quite. Read the clues again.'})})}
+const MISSIONS=['Make three different people say the word “Pasko” today, without telling them why.','Get someone to ask you, “What time is it?”','Convince your family to choose spaghetti over pancit at the next meal.','Get someone to give you a high five within the next hour.','Make someone say “Maraming salamat po.”'];
+function mission(t){const mm=store.get(PK('mission'),{});if(mm[t.id]==null){mm[t.id]=Math.floor(Math.random()*MISSIONS.length);store.set(PK('mission'),mm)}const txt=MISSIONS[mm[t.id]];
+ openM(`<p class="sub">Secret mission · <span class="hp">75 HP</span></p><h2>A note under your pillow</h2>${kuya('TOP SECRET, '+esc(me.n).toUpperCase()+'.',txt,'Do it in real life. Tell no one. Mark it done when you succeed, and Kuya will check.')}<div class="row"><button class="pri" data-s>Mission complete</button><button data-x>Not yet</button></div>`,()=>{on('[data-x]',closeM);on('[data-s]',()=>{submit(t,75,'Mission: '+txt);closeM()})})}
+function nominate(t){const P=['A group dance for 10 seconds','Sing a Christmas song together','Everyone says “Kuya, I love you” in their best voice','A family photo in your silliest pose'];
+ const targets=[...S.fams.map((f,i)=>i!==mem(me.pid)?.fam?f.name:null).filter(Boolean),...Object.entries(S.members).filter(([p])=>p!==me.pid).map(([,m])=>m.n)];
+ openM(`<p class="sub">Nomination Night · lighthearted, no one loses points</p><h2>Nominate for a House Penalty</h2><label for="nt">Nominate</label><select id="nt">${targets.map(x=>`<option>${esc(x)}</option>`).join('')}</select><label for="np">House Penalty</label><select id="np">${P.map(p=>`<option>${esc(p)}</option>`).join('')}</select><div class="row"><button class="pri" data-s>Cast nomination</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{submit(t,0,`Nominates ${m.querySelector('#nt').value} for: ${m.querySelector('#np').value}`);closeM()})})}
+function finalKey(t){openM(`<p class="sub">The Final Key · first correct answer 150 HP, others 75</p><h2>Five clues, one password</h2>${kuya('The Final Key:','1. The first letter of the Christmas manger scene.<br>2. The last letter of “Kuya”.<br>3. The first letter of “House”.<br>4. The first letter of “Ate”.<br>5. The letter that sounds like “why”.')}<input id="fk" maxlength="10" autocomplete="off"><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Unlock</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{if(m.querySelector('#fk').value.trim().toUpperCase()==='BAHAY'){submit(t,150,'Unlocked BAHAY at '+new Date().toLocaleTimeString());msgM('BAHAY',kuya('The Final Key is BAHAY.','Welcome home. Kuya will confirm your points.'))}else m.querySelector('#fb').textContent='The key does not turn.'})})}
+function famWar(t){const Q=[['What has keys but can\'t open locks?',['Piano','Map','Door','Kuya'],0],['Which Filipino Christmas lantern is shaped like a star?',['Belen','Parol','Bibingka','Puto'],1],['I get wetter the more I dry. What am I?',['Sponge','Rain','Towel','Pool'],2],['How many House Stations can each housemate visit?',['6','2','5','3'],3],['Simbang Gabi is a series of how many dawn masses?',['9','7','12','5'],0]];let qi=0,score=0;
+ const fin=()=>{const pl=score>=5?['1st',200]:score>=4?['2nd',150]:score>=3?['3rd',100]:['Participation',50];submit(t,pl[1],`${score} of ${Q.length} correct · ${pl[0]} place`);msgM('Fam War results',kuya(esc(famName(mem(me.pid)?.fam))+': '+pl[0]+'!',`${score} of ${Q.length} correct. Kuya will confirm <b>${pl[1]} HP</b> for each member.`))};
+ const show=()=>{const q=Q[qi];openM(`<p class="sub">Fam War · Question ${qi+1} of ${Q.length}</p><h2>${qi<3?'Round 1: The Family Mind':'Round 2: The Family Connection'}</h2><p>Huddle with your family and agree on one answer.</p>${kuya('Question:',q[0])}<div class="opts">${q[1].map((o,i)=>`<button data-a="${i}">${o}</button>`).join('')}</div>`,m=>m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(+b.dataset.a===q[2])score++;qi++;if(qi<Q.length)show();else fin()}))};show()}
+function finalFam(t){openM(`<p class="sub">Final Fam War · <span class="hp">200 HP per member</span></p><h2>The House's Last Stand</h2><p>Work together to unlock the 3-digit code.</p>${kuya('Your family\'s clues:','• Digit 1: how many House Stations each housemate may visit.<br>• Digit 2: how many types of Kuya Calls there are.<br>• Digit 3: how many clues are in the Final Key.')}<input id="fc" inputmode="numeric" maxlength="3" autocomplete="off"><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Unlock</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{if(m.querySelector('#fc').value.trim()==='365'){submit(t,200,'Unlocked code 365');msgM('Code unlocked!',kuya('Kuya:','365. One year, one family. Kuya will confirm your points.'))}else m.querySelector('#fb').textContent='Wrong code. Check your clues again.'})})}
+
+/* ---------- stations (player) ---------- */
+function station(a,t){const info={diary:['Pick one of three cards and answer within 40 words.','30–50'],locks:['Solve a word puzzle, a number puzzle, then the final password.','50–100'],observe:['Study the board, then spot what disappeared.','50–100'],secret:['Posts marked ACCEPTED or REJECTED hide a rule. Submit a valid example.','50–100'],comm:['Rebuild a pattern from a description that never names the colors.','75–100'],control:['Find the command sequence, then unlock the password.','75–125']}[a];
+ const visits=store.get(PK('visits'),[]);
+ openM(`<p class="sub">House Station · ${STN[a]} · <span class="hp">${info[1]} HP</span></p><h2>${STG[a]}</h2><p>${info[0]}</p>${t.k==='stations'?`<p class="sub">This uses 1 of your 3 station visits (${visits.length}/3 used).</p>`:''}<div class="row"><button class="pri" data-s>Start</button><button data-x>Not now</button></div>`,()=>{on('[data-x]',closeM);on('[data-s]',()=>{visits.push(a);store.set(PK('visits'),visits);const done=(title,amt,extra)=>{submit(t.k==='stations'?{...t,id:t.id+'-'+a}:t,amt,STG[a]+': '+(extra||''),null,'Station: '+STG[a]);msgM(title,kuya('Station complete!','Kuya will confirm <b>'+amt+' HP</b>.',extra||''))};({diary:stDiary,locks:stLocks,observe:stObserve,secret:stSecret,comm:stComm,control:stControl})[a](done)})})}
+function stDiary(done){const P=['What is one thing you are thankful for this year?','Describe your family in three words, then explain one.','What would you do if you were Kuya for a day?','What is your favorite Christmas memory?','What is a secret talent nobody in the house knows about?'];const pick=[...P].sort(()=>Math.random()-.5).slice(0,3);
+ openM(`<p class="sub">Diary Room · Confession Cards</p><h2>Pick a card</h2><div class="cards">${pick.map((p,i)=>`<button data-c="${i}">Card ${i+1}</button>`).join('')}</div>`,m=>m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const q=pick[+b.dataset.c];
+  openM(`<p class="sub">Diary Room · Confession Cards</p>${kuya('Kuya asks:',q)}<label for="cf">Your confession (max 40 words)</label><textarea id="cf"></textarea><p class="sub" id="wc">0 / 40 words</p><div class="row"><button class="pri" data-s>Confess</button></div>`,m2=>{const ta=m2.querySelector('#cf'),wc=()=>ta.value.trim().split(/\s+/).filter(Boolean).length;ta.oninput=()=>{m2.querySelector('#wc').textContent=wc()+' / 40 words'+(wc()>40?' · too long':'')};
+   on('[data-s]',()=>{const n=wc();if(!n||n>40)return;done('Thank you, housemate',n>=12?50:30,'“'+ta.value.trim().slice(0,150)+'”')})})}))}
+function stLocks(done){let step=0,mis=0;const L=[['Lock 1 · Word','Unscramble: L O R A P','PAROL'],['Lock 2 · Number','What comes next? 2, 4, 8, 16, ?','32'],['Lock 3 · Password','The password is your Lock 1 answer followed by your Lock 2 answer.','PAROL32']];
+ const show=()=>{const l=L[step];openM(`<p class="sub">Game Room · The Three Locks · ${step}/3 unlocked</p><h2>${l[0]}</h2><p>${l[1]}</p><input id="la" maxlength="20" autocomplete="off"><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Try the lock</button></div>`,m=>{const go=()=>{if(m.querySelector('#la').value.replace(/\s/g,'').toUpperCase()===l[2]){step++;if(step<3)show();else done('All three locks open!',Math.max(50,100-15*mis),mis+' wrong tries')}else{mis++;m.querySelector('#fb').textContent='The lock does not budge. Try again.'}};on('[data-s]',go);m.querySelector('#la').onkeydown=e=>{if(e.key==='Enter')go()}})};show()}
+function stObserve(done){const POOL=[['Parol','#c8102e'],['Belen','#6d4c41'],['Bibingka','#e07b00'],['Lechon','#a0522d'],['Ham','#c25555'],['Queso de bola','#b71c1c'],['Puto bumbong','#7b1fa2'],['Christmas tree','#2e7d32'],['Simbang Gabi','#1565c0'],['Fruit salad','#9e7c00'],['Monito monita','#00838f'],['Noche Buena','#4e342e']];let round=0,ok=0;
+ const go=()=>{const set=[...POOL].sort(()=>Math.random()-.5).slice(0,9),gone=Math.floor(Math.random()*9);let t=5;
+  openM(`<p class="sub">Observation Room · Round ${round+1} of 2</p><h2>Memorize the board</h2><p>Hiding in <b id="cd">${t}</b> seconds…</p><div class="g3">${set.map(s=>`<div class="w" style="background:${s[1]}">${s[0]}</div>`).join('')}</div>`,m=>{mTimer=setInterval(()=>{t--;const c=m.querySelector('#cd');if(c)c.textContent=t;if(t<=0){clearInterval(mTimer);const rest=set.filter((s,i)=>i!==gone),opts=[set[gone],POOL.find(p=>!set.includes(p)),...[...rest].sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+   openM(`<p class="sub">Observation Room · Round ${round+1} of 2</p><h2>What's missing?</h2><div class="g3">${set.map((s,i)=>i===gone?`<div class="w" style="background:#555">?</div>`:`<div class="w" style="background:${s[1]}">${s[0]}</div>`).join('')}</div><div class="opts">${opts.map(o=>`<button data-o="${o[0]}">${o[0]}</button>`).join('')}</div>`,m2=>m2.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const right=b.dataset.o===set[gone][0];if(right)ok++;round++;
+    openM(`<h2>${right?'Sharp eyes!':'Not quite'}</h2><p>The missing item was <b>${set[gone][0]}</b>.</p><div class="row"><button class="pri" data-n>${round<2?'Next round':'Finish'}</button></div>`,()=>on('[data-n]',()=>round<2?go():done('Observation complete',[50,75,100][ok],ok+' of 2 rounds correct')))}))}},1000)})};go()}
+function stSecret(done){let tries=0;const A=['Coffee','Balloon','Letter','Puzzle','Cookbook','Teeth'],Rj=['Parol','Candle','Pasko','Gift','Star','Family'];
+ openM(`<p class="sub">Secret Room · The Hidden Rule</p><h2>Find the rule</h2><ul class="pl">${A.map((a,i)=>`<li><span class="ac">ACCEPTED</span> ${a}</li><li><span class="rj">REJECTED</span> ${Rj[i]}</li>`).join('')}</ul><label for="ex">Submit a new word that would be ACCEPTED</label><input id="ex" maxlength="30" autocomplete="off"><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Submit</button></div>`,m=>{const go=()=>{const v=m.querySelector('#ex').value.trim();if(!v)return;const known=[...A,...Rj].some(w=>w.toLowerCase()===v.toLowerCase());
+  if(!known&&/([a-z])\1/i.test(v)){done('Rule cracked!',[100,75,50][Math.min(tries,2)],'Example: '+v)}else{tries++;m.querySelector('#fb').textContent=known?'That one is already on the board.':tries>=2?'REJECTED. Hint: look closely at letters next to each other.':'REJECTED. Try another word.'}};on('[data-s]',go);m.querySelector('#ex').onkeydown=e=>{if(e.key==='Enter')go()}})}
+function stComm(done){const C=[['#d32f2f','a ripe tomato'],['#f9c80e','a ripe mango'],['#1f8fe0','a clear sky'],['#2e9d4a','a banana leaf']];const tgt=Array.from({length:9},()=>Math.floor(Math.random()*4));const cells=Array(9).fill(-1);let tries=0;
+ const rows=[0,1,2].map(r=>`Row ${r+1}: `+[0,1,2].map(c=>'like '+C[tgt[r*3+c]][1]).join(', then ')+'.').join('<br>');
+ openM(`<p class="sub">Communication Room · Restricted Connection</p><h2>Rebuild the pattern</h2>${kuya('Your partner describes it:',rows)}<p class="sub">Tap a square to change its color.</p><div class="g3">${cells.map((c,i)=>`<button class="cell" data-c="${i}" aria-label="Square ${i+1}"></button>`).join('')}</div><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Check pattern</button></div>`,m=>{m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;cells[i]=(cells[i]+1)%4;b.style.background=C[cells[i]][0]});
+  on('[data-s]',()=>{const right=cells.filter((c,i)=>c===tgt[i]).length;if(right===9)done('Connection made!',tries?75:100,tries+' retries');else{tries++;m.querySelector('#fb').textContent=right+' of 9 squares are right. Fix the rest and check again.'}})})}
+function stControl(done){const SW=[['Red','#d32f2f'],['Blue','#1f8fe0'],['Green','#2e9d4a'],['Yellow','#b58900']],ORD=['Red','Blue','Green','Yellow'];let seq=[],mis=0;
+ const pw=()=>openM(`<p class="sub">Control Room · Override the System</p><h2>Sequence accepted</h2>${kuya('Final step:','The password is the first letter of each switch, in the order you pressed them.')}<input id="pw" maxlength="10" autocomplete="off"><p class="sub" id="fb"></p><div class="row"><button class="pri" data-s>Override</button></div>`,m=>{const go=()=>{if(m.querySelector('#pw').value.trim().toUpperCase()==='RBGY')done('System overridden!',Math.max(75,125-25*mis),mis+' mistakes');else{mis++;m.querySelector('#fb').textContent='ACCESS DENIED.'}};on('[data-s]',go);m.querySelector('#pw').onkeydown=e=>{if(e.key==='Enter')go()}});
+ openM(`<p class="sub">Control Room · Override the System</p><h2>Find the command sequence</h2>${kuya('System clues:','• Yellow is last.<br>• Blue comes right after Red.<br>• Green is never first.')}<p>Sequence: <b id="sq">…</b></p><div class="opts">${SW.map(s=>`<button class="sw" style="background:${s[1]}" data-w="${s[0]}">${s[0]}</button>`).join('')}</div><p class="sub" id="fb"></p>`,m=>m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(ORD[seq.length]===w){seq.push(w);m.querySelector('#sq').textContent=seq.join(' → ');m.querySelector('#fb').textContent='';if(seq.length===4)pw()}else{mis++;seq=[];m.querySelector('#sq').textContent='…';m.querySelector('#fb').textContent='SYSTEM RESET. Wrong command. Start again.'}}))}
+
+/* ---------- Kuya Calls (player) ---------- */
+function kuyaCallPopup(t){const ty=t.k.slice(5),c=CALLS[ty];if(!c)return;const q=t.t||c[2][0];speak('Kuya is calling, '+me.n+'. '+q);
+ const head=`<div class="callhd"><span class="light"></span><div><p class="sub" style="margin:0">KUYA CALLS · ${c[0]} · <span class="hp">${c[1]} HP</span></p><h2>${esc(me.n)}, Kuya is calling!</h2></div></div>${kuya(c[0]+':',esc(q))}`;
+ const pass='<button data-p>Kuya, pass</button>';let body;
+ if(ty==='truth'||ty==='confess')body=`<textarea id="ca" maxlength="200" placeholder="Your answer"></textarea><div class="row"><button class="pri" data-s>Answer Kuya</button>${pass}</div>`;
+ else if(ty==='mic')body=`<label for="cm">Pass the mic to</label><select id="cm">${Object.entries(S.members).filter(([p])=>p!==me.pid).map(([p,m])=>`<option value="${esc(p)}">${esc(m.n)}</option>`).join('')}</select><div class="row"><button class="pri" data-s>Pass the mic</button>${pass}</div>`;
+ else body=`<div class="row"><button class="pri" data-s>${ty==='flash'?'Done!':'I did it'}</button>${pass}</div>`;
+ openM(head+body,m=>{on('[data-p]',()=>{ask('pass','Kuya, pass on: '+q);closeM()});
+  on('[data-s]',()=>{let note='Done';if(ty==='truth'||ty==='confess'){note=m.querySelector('#ca').value.trim();if(!note)return}if(ty==='mic'){const s=m.querySelector('#cm');note='Passed the mic to '+(s.options[s.selectedIndex]?.text||'')}submit(t,c[1],note,null,c[0]+': '+q);closeM()})})}
+
+/* ---------- greetings ---------- */
+function greetM(pid){const list=[...others.values()];openM(`<h2>Talk to a housemate</h2><label for="gt">To</label><select id="gt"><option value="">Everyone nearby</option>${list.map(a=>`<option value="${esc(a.pid)}" ${a.pid===pid?'selected':''}>${esc(a.n)}</option>`).join('')}</select><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${GREETS.map(g=>`<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="row"><button data-x>Close</button></div>`,m=>{on('[data-x]',closeM);m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{greet(b.dataset.g,m.querySelector('#gt').value||null);closeM()})})}
+function greet(text,to){mySay={t:text,to,ts:Date.now()};me.bubble={t:text,until:performance.now()+5000};pushPresence(true);setTimeout(()=>{if(mySay&&Date.now()-mySay.ts>=6000){mySay=null;pushPresence(true)}},6200)}
+
+/* ---------- auction (player) ---------- */
+let aucLeft=null;
+function renderAuction(){const A=S.auction,el=$('auc');if(!A||!A.open||mode!=='player'||!me){el.style.display='none';return}const m=mem(me.pid),bal=m?.hp||0;const next=A.lead?A.price+25:A.s;
+ el.style.display='block';el.innerHTML=`<h3>The Grand Bidding</h3><p style="margin:2px 0">${esc(A.n)}</p><p class="hint" style="color:#ddd">${esc(A.d||'')}</p><div class="big">${A.lead?A.price:A.s} HP</div><p style="margin:0">${A.lead?'Highest: <b>'+esc(nameOf(A.lead))+'</b>':'Starting bid'}${aucLeft!=null?' · closing in '+aucLeft+'s':''}</p><p class="hint" style="color:#ddd">Your balance: ${bal} HP</p><div class="row">${[0,25,75].map(x=>{const v=next+x;return`<button class="pri" data-b="${v}" ${v>bal||A.lead===me.pid?'disabled':''}>Bid ${v}</button>`}).join('')}</div>`;
+ el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{myBid={lot:A.id,amt:+b.dataset.b,ts:Date.now()};pushPresence(true);toast('Bid sent: '+b.dataset.b+' HP')})}
+
+/* ---------- closing ---------- */
+function topList(){return Object.entries(S.members).sort((a,b)=>b[1].earned-a[1].earned)}
+function closingM(){const top=topList().slice(0,3);const by=f=>Object.entries(S.members).sort((a,b)=>f(b[1])-f(a[1]))[0];const fam=S.fams.map((f,i)=>[f.name,Object.values(S.members).filter(m=>m.fam===i).reduce((s,m)=>s+m.earned,0)]).sort((a,b)=>b[1]-a[1])[0];
+ openM(`<h2>THE HOUSE IS NOW CLOSED.</h2>${kuya('Kuya\'s final announcement','Housemates, your journey inside the Big Brother House has finally come to an end. You entered as individuals, but throughout your stay, you became competitors, teammates, and part of something unforgettable. Every moment has been recorded. And now, the doors are finally opening.','HOUSEMATES, YOU ARE FREE TO GO. This is Big Brother. Signing off.')}<h2 style="font-size:20px">Top 3 housemates</h2><ul class="pl">${top.map(([p,m],i)=>`<li><span class="tag">${['Big Winner','2nd place','3rd place'][i]}</span> <b>${esc(m.n)}</b> · ${m.earned} HP earned</li>`).join('')}</ul><ul class="pl">${by(m=>m.calls)?`<li>Kuya's Favorite: <b>${esc(by(m=>m.calls)[1].n)}</b></li>`:''}${by(m=>m.spent)?`<li>Biggest Auction Winner: <b>${esc(by(m=>m.spent)[1].n)}</b></li>`:''}${fam?`<li>Best Family: <b>${esc(fam[0])}</b></li>`:''}</ul><div class="row"><button class="pri" data-x>Close</button></div>`,()=>on('[data-x]',closeM))}
+
+/* ---------- player sidebar ---------- */
+let ptab='tasks';
+function renderPlayerSide(){const side=$('side');if(document.activeElement&&side.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ const m=mem(me.pid);const tasks=myTasks();const open=tasks.filter(t=>tStatus(t)!=='done').length;
+ const tabs=[['tasks','Tasks'+(open?`<span class="badge">${open}</span>`:'')],['talk','Talk'],['ask','Ask Kuya'],['rooms','Rooms']];
+ let body='';
+ if(ptab==='tasks'){body=`<div class="card"><div class="me"><span class="dot" style="background:${esc(me.c)};width:28px;height:28px"></span><div style="flex:1"><b>${esc(me.n)}</b> · ${roleOf(me)}<br><span class="hint">${esc(famName(m?.fam))}${S.closed?' · earning closed':''}</span></div><div class="big">${m?.hp||0}<span style="font-size:14px"> HP</span></div></div></div>
+ <div class="card"><h2>Tasks from Kuya</h2>${tasks.length?`<ul class="tlist">${[...tasks].reverse().map(t=>{const s=tStatus(t);return`<li><span class="t">${esc(taskText(t))}</span><span class="st ${s}">${ST[s]}</span>${s!=='done'&&s!=='sent'?(t.k==='custom'?`<button data-done="${esc(t.id)}">Done</button>`:t.k.startsWith('call-')?`<button data-call="${esc(t.id)}">Answer</button>`:`<button data-go="${esc(t.id)}">Go</button>`):''}</li>`}).join('')}</ul>`:'<p class="hint">No tasks yet. Explore the house and wait for Kuya.</p>'}</div>
+ <div class="card"><h2>Kuya said</h2>${S.log.length?`<ul class="pl">${S.log.slice(-4).reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'<p class="hint">Nothing yet.</p>'}</div>`}
+ else if(ptab==='talk'){const list=[...others.values()];body=`<div class="card"><h2>Talk to housemates</h2><p class="hint">Walk up to someone and press E, or pick them here.</p><label for="gto">To</label><select id="gto" class="full"><option value="">Everyone nearby</option>${list.map(a=>`<option value="${esc(a.pid)}">${esc(a.n)} · ${esc(rooms[a.rm]?.n||'')}</option>`).join('')}</select><div class="chips">${GREETS.map(g=>`<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>
+ <div class="card"><h2>In the house now</h2>${list.length?`<ul class="pl">${list.map(a=>`<li><span class="dot" style="background:${esc(a.c)}"></span><b>${esc(a.n)}</b> <span class="hint">${roleOf(a)} · ${esc(rooms[a.rm]?.n||'somewhere')}</span></li>`).join('')}</ul>`:'<p class="hint">Nobody else is here right now.</p>'}</div>`}
+ else if(ptab==='ask'){const reqs=store.get(PK('reqs'),[]).slice(-8).reverse();body=`<div class="card"><h2>Ask Kuya</h2><label for="ak">Request</label><select id="ak" class="full">${ASKS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select><label for="at">Housemate (for a Kuya Call)</label><select id="at" class="full"><option value="">None</option>${Object.entries(S.members).filter(([p])=>p!==me.pid).map(([p,x])=>`<option value="${esc(p)}">${esc(x.n)}</option>`).join('')}</select><label for="an">Message</label><textarea id="an" maxlength="200" placeholder="Example: Kuya, can I have a hint for the Three Locks?"></textarea><div class="row"><button class="pri" data-ask>Send to Kuya</button></div></div>
+ <div class="card"><h2>My requests</h2>${reqs.length?`<ul class="tlist">${reqs.map(r=>{const d=S.dec[r.id];const s=d?(d.ok?'done':'redo'):'sent';return`<li><span class="t">${esc(r.t)}</span><span class="st ${s}">${d?(d.ok?'Approved':'Declined'):'Waiting'}</span></li>`}).join('')}</ul>`:'<p class="hint">No requests yet.</p>'}</div>`}
+ else body=`<div class="card"><h2>Go to a room</h2><canvas id="mini" width="192" height="136" aria-label="Mini map. Click a spot to walk there."></canvas><div id="rooms">${rooms.map((r,i)=>`<button type="button" data-room="${i}" class="${i===curRoom?'here':''}">${r.sh}</button>`).join('')}</div></div>`;
+ side.innerHTML=`<div class="card"><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${ptab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>${body}`;
+ side.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ptab=b.dataset.tab;renderPlayerSide()});
+ side.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=myTasks().find(x=>x.id===b.dataset.go);if(!t)return;if(t.k==='goto')return goRoom(t.arg);walkItem(locItem(TK[t.k]?.[2]))});
+ side.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{const t=myTasks().find(x=>x.id===b.dataset.done);if(t)submit(t,0,'Done')});
+ side.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{const t=myTasks().find(x=>x.id===b.dataset.call);if(t)kuyaCallPopup(t)});
+ side.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>greet(b.dataset.g,$('gto').value||null));
+ side.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>goRoom(+b.dataset.room));
+ const ab=side.querySelector('[data-ask]');if(ab)ab.onclick=()=>{const k=$('ak').value,tg=$('at').value||null,n=$('an').value.trim();if(k==='callon'&&!tg){toast('Pick the housemate for the Kuya Call');return}ask(k,n,tg);$('an').value='';ptab='ask';renderPlayerSide()};
+ const mn=side.querySelector('#mini');if(mn)mn.onclick=e=>{const b=mn.getBoundingClientRect();walkTo(Math.floor((e.clientX-b.left)/b.width*W),Math.floor((e.clientY-b.top)/b.height*H))}}
+function locItem(k){if(k==='station'){const v=store.get(PK('visits'),[]);const a=Object.keys(STN).find(s=>!v.includes(s));return items.find(o=>o.act===a)}if(k==='stage'||k==='tv'||k==='famwar'||k==='bed'||k==='nominate'||k==='golden'||STN[k])return items.find(o=>o.act===k);if(k==='daily-clue'){const c=store.get(PK('clues'),{});return items.find(o=>o.act==='clue'&&!c[o.id])}return null}
+function walkTo(tx,ty){if(!me)return;const t=findNear(tx,ty);if(!t)return;const path=bfs(Math.floor(me.x),Math.floor(me.y),t[0],t[1]);if(path.length){me.path=path;goal=t}}
+function walkItem(o){if(!o||!me)return;let best=null,bl=1e9;for(let y=o.y-1;y<=o.y+o.h;y++)for(let x=o.x-1;x<=o.x+o.w;x++){if(!walk(x,y))continue;const d=Math.hypot(x+.5-me.x,y+.5-me.y);if(d<bl){bl=d;best=[x,y]}}if(best)walkTo(best[0],best[1])}
+function goRoom(i){const r=rooms[i];if(!r)return;const t=findNear(Math.floor(r.x+r.w/2),Math.floor(r.y+r.h/2));if(t&&roomAt[t[1]][t[0]]===i)walkTo(t[0],t[1]);else{const q=randTile(i);if(q)walkTo(q[0],q[1])}}
+
+/* ---------- player registration ---------- */
+function register(){const p=store.get('prof',null);let col=p?.c||pickR(COLS),role=p?ROLES.findIndex(r=>r[0]===p.g&&r[1]===p.a):0;if(role<0)role=0;
+ openM(`<p class="tag">Housemate registration</p><h2>Who are you, housemate?</h2><p>Pick your housemate name and role. Kuya will place you in a family.</p><label for="rn">Housemate name</label><input id="rn" maxlength="14" value="${esc(p?.n||'')}" placeholder="Example: Avi"><label for="rr">Role</label><select id="rr">${ROLES.map((r,i)=>`<option value="${i}" ${i===role?'selected':''}>${r[2]}</option>`).join('')}</select><label>Shirt color</label><div class="sw6">${COLS.map(c=>`<button type="button" data-c="${c}" class="${c===col?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div><div class="row"><button class="pri" data-s>Enter the house</button></div>`,m=>{m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;m.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+  on('[data-s]',()=>{const n=m.querySelector('#rn').value.trim().slice(0,14);if(!n){m.querySelector('#rn').focus();return}const R0=ROLES[+m.querySelector('#rr').value];const prof={n,g:R0[0],a:R0[1],c:col,hr:p?.hr||pickR(HAIR),sk:p?.sk||pickR(SKIN)};store.set('prof',prof);Object.assign(me,prof);closeM();pushPresence(true);speak('Welcome to the Big Brother House, '+n+'.');refresh()})})}
+
+/* ================= KUYA ================= */
+let ktab='ann';const sel=new Set();let writing=false,pendingW=false;
+async function commit(){if(!db||mode!=='kuya'||!stateReady)return;if(writing){pendingW=true;return}writing=true;try{await db.doc('house/state').set(JSON.parse(JSON.stringify(S)))}catch(e){toast('Kuya could not save: '+(e?.code||'error'))}writing=false;if(pendingW){pendingW=false;commit()}refresh()}
+function kuyaSeePeers(){let ch=false;others.forEach(a=>{const m=S.members[a.pid];if(!m){S.members[a.pid]={n:a.n,g:a.g,a:a.a,c:a.c,fam:autoFam(a),hp:0,earned:0,calls:0,spent:0,won:[]};ch=true}else if(m.n!==a.n||m.g!==a.g||m.a!==a.a||m.c!==a.c){Object.assign(m,{n:a.n,g:a.g,a:a.a,c:a.c});ch=true}});
+ // bids
+ const A=S.auction;if(A&&A.open){others.forEach(a=>{const b=a.bid;if(!b||b.lot!==A.id||b.ts<=(A.bts?.[a.pid]||0))return;A.bts=A.bts||{};A.bts[a.pid]=b.ts;const min=A.lead?A.price+25:A.s;const bal=S.members[a.pid]?.hp||0;if(b.amt>=min&&b.amt<=bal&&A.lead!==a.pid){A.price=b.amt;A.lead=a.pid;aucEnd=Math.max(aucEnd,Date.now()+10000);ch=true}})}
+ if(ch&&stateReady)commit()}
+function autoFam(a){if(!S.fams.length)return -1;if(a.a==='parent'){const free=S.fams.findIndex((f,i)=>!Object.values(S.members).some(m=>m.fam===i&&m.a==='parent'));if(free>=0)return free}let b=0;S.fams.forEach((f,i)=>{const c=i=>Object.values(S.members).filter(m=>m.fam===i).length;if(c(i)<c(b))b=i});return b}
+function pendingReqs(){const out=[];others.forEach(a=>(a.reqs||[]).forEach(r=>{if(r&&r.id&&!S.dec[r.id])out.push({...r,pid:a.pid})}));return out.sort((x,y)=>x.ts-y.ts)}
+function members(){return Object.entries(S.members)}
+function decide(r,ok,amt,note){if(S.dec[r.id])return;amt=ok?Math.max(0,Math.round(+amt||0)):0;if(ok&&S.closed&&amt){amt=0;toast('Earning is closed, so no HP was added')}
+ S.dec[r.id]={ok,amt,note:note||'',ts:Date.now()};
+ if(ok){const m=S.members[r.pid];const fam=m?.fam;const tg=r.fam&&fam>=0?members().filter(([,x])=>x.fam===fam).map(([p])=>p):[r.pid];tg.forEach(p=>{const x=S.members[p];if(x){x.hp+=amt;x.earned+=amt}});
+  if(m&&String(r.k).startsWith('call-'))m.calls=(m.calls||0)+1;
+  if(r.k==='family'&&r.data&&fam>=0&&S.fams[fam])Object.assign(S.fams[fam],{name:String(r.data.name||S.fams[fam].name).slice(0,28),slogan:String(r.data.slogan||'').slice(0,60),sym:String(r.data.sym||'').slice(0,10)});
+  if(r.k==='golden')S.golden='taken';
+  if(r.k==='ask'&&r.data?.kind==='callon'&&r.data.target&&S.members[r.data.target]){const ty=pickR(Object.keys(CALLS));giveTask([r.data.target],'call-'+ty,'',pickR(CALLS[ty][2]),true)}}
+ commit()}
+let tid=0;function giveTask(pids,k,arg,text,silent){pids.forEach(p=>{(S.tasks[p]=S.tasks[p]||[]).push({id:'t'+Date.now().toString(36)+(tid++),k,arg:arg===''?undefined:arg,t:text||undefined,ts:Date.now()})});commit();
+ if(!silent){const names=pids.map(nameOf);toast(`Gave “${TK[k][0]}” to ${names.length} housemate${names.length>1?'s':''}`,true)}
+ if(room&&pids.length){const msg=k.startsWith('call-')?null:(k==='goto'?'Housemates, please proceed to the '+(rooms[arg]?.n||'room')+'.':'Kuya has a new task for you: '+(k==='custom'?text:TK[k][1])+'.');if(msg)room.emit('kuya',{text:msg,to:pids,ts:Date.now()}).catch(()=>{})}}
+function announce(text,to){text=String(text).trim().slice(0,1500);if(!text)return;S.log=[...S.log,{t:text,ts:Date.now()}].slice(-15);commit();if(room)room.emit('kuya',{text,to:to||null,ts:Date.now()}).catch(e=>toast('Could not reach the housemates: '+(e?.code||'error')));showKuya(text)}
+let aucEnd=0,aucTimer=null;
+function openLot(n,d,s){S.auction={id:'l'+Date.now().toString(36),open:true,n,d,s,price:0,lead:null,bts:{}};aucEnd=Date.now()+30000;commit();clearInterval(aucTimer);aucTimer=setInterval(aucTick,1000);announce('The Grand Bidding: '+n+'. Starting bid '+s+' House Points.')}
+function aucTick(){const A=S.auction;if(!A||!A.open){clearInterval(aucTimer);return}const left=Math.max(0,Math.ceil((aucEnd-Date.now())/1000));room?.emit('tick',{left}).catch(()=>{});aucLeft=left;if(ktab==='event')renderKuyaSide(true);if(left<=0)sellLot()}
+function sellLot(){const A=S.auction;if(!A||!A.open)return;clearInterval(aucTimer);A.open=false;if(A.lead&&S.members[A.lead]){const m=S.members[A.lead];m.hp-=A.price;m.spent=(m.spent||0)+A.price;m.won=[...(m.won||[]),A.n];announce('Sold! '+nameOf(A.lead)+' wins '+A.n+' for '+A.price+' House Points.')}else announce('No bids. '+A.n+' returns to Kuya\'s vault.');commit()}
+function renderKuyaSide(soft){const side=$('side');const ae=document.activeElement;if(ae&&side.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ktab!=='req')return;
+ const pend=pendingReqs();const live=onlinePids();
+ const tabs=[['ann','Announce'],['give','Give tasks'],['req','Requests'+(pend.length?`<span class="badge">${pend.length}</span>`:'')],['mates','Housemates'],['event','Event']];
+ let body='';const all=members();
+ if(ktab==='ann'){const groups=[...new Set(MSGS.map(m=>m[0]))];body=`<div class="card"><h2>Say it as Kuya</h2><p class="hint">Every housemate hears it in Kuya's voice and reads it on screen.</p>${groups.map(g=>`<p class="hint" style="margin-top:8px"><b>${g}</b></p><div class="msgs">${MSGS.map((m,i)=>m[0]===g?`<button data-m="${i}" title="${esc(m[2])}">${esc(m[1])}</button>`:'').join('')}</div>`).join('')}
+ <label for="ct">Your own message</label><textarea id="ct" maxlength="600" placeholder="Housemates, ..."></textarea><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="only" style="width:20px;height:20px;min-height:0"> Only to the housemates ticked in Give tasks (${sel.size})</label><div class="row"><button class="pri" data-say>Say it</button></div></div>
+ <div class="card"><h2>Recent</h2>${S.log.length?`<ul class="pl">${S.log.slice(-5).reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')}</ul>`:'<p class="hint">Nothing announced yet.</p>'}</div>`}
+ else if(ktab==='give'){const opts=Object.entries(TK).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');body=`<div class="card"><h2>1. Tick housemates</h2><div class="chips"><button data-q="all">All</button><button data-q="live">Online</button><button data-q="none">None</button><button data-q="parent">Parents</button><button data-q="child">Kids</button>${S.fams.map((f,i)=>`<button data-q="f${i}">${esc(f.name)}</button>`).join('')}</div><div class="plist">${all.length?all.map(([p,m])=>`<label><input type="checkbox" data-p="${esc(p)}" ${sel.has(p)?'checked':''}><span class="dot" style="background:${esc(m.c)}"></span>${esc(m.n)}<span class="meta"><span class="on-dot ${live.has(p)?'live':''}"></span>${roleOf(m)} · ${esc(famName(m.fam))}<br>${m.hp} HP${(S.tasks[p]||[]).length?' · '+(S.tasks[p]||[]).length+' tasks':''}</span></label>`).join(''):'<p class="hint" style="padding:6px">No housemates yet. They appear when they open the house.</p>'}</div></div>
+ <div class="card"><h2>2. Pick the task</h2><select id="tk" class="full">${opts}</select><div id="tkx"></div><div class="row"><button class="pri" data-give>Give task to ${sel.size} housemate${sel.size===1?'':'s'}</button></div><p class="hint">Their screen shows it right away, and Kuya tells them by voice.</p></div>`}
+ else if(ktab==='req'){body=`<div class="card"><h2>Requests waiting</h2><p class="hint">Finished tasks and questions from housemates. Approve to give HP. Housemates must have the house open for their requests to show.</p><div class="row"><button data-all ${pend.length?'':'disabled'}>Approve all at suggested HP</button></div><div id="rq" style="display:grid;gap:6px;margin-top:8px"></div></div>`}
+ else if(ktab==='mates'){body=`<div class="card"><h2>Families</h2>${S.fams.length?S.fams.map((f,i)=>`<p style="margin:4px 0"><b>${esc(f.name)}</b> ${f.sym?`<span class="tag">${esc(f.sym)}</span>`:''} · ${all.filter(([,m])=>m.fam===i).reduce((s,[,m])=>s+m.earned,0)} HP earned${f.slogan?`<br><span class="hint">“${esc(f.slogan)}”</span>`:''}</p>`).join(''):'<p class="hint">No families yet.</p>'}<div class="row"><button data-autofam>Make families (parents lead)</button><button data-addfam>Add a family</button></div></div>
+ <div class="card"><h2>Housemates</h2>${all.length?`<table><thead><tr><th>Housemate</th><th>Family</th><th class="n">HP</th><th></th></tr></thead><tbody>${[...all].sort((a,b)=>b[1].earned-a[1].earned).map(([p,m])=>`<tr><td><span class="on-dot ${live.has(p)?'live':''}"></span><b>${esc(m.n)}</b><br><span class="hint">${roleOf(m)} · earned ${m.earned} · calls ${m.calls||0}</span></td><td><select data-fam="${esc(p)}" style="min-height:36px;padding:2px 4px;max-width:120px"><option value="-1">None</option>${S.fams.map((f,i)=>`<option value="${i}" ${m.fam===i?'selected':''}>${esc(f.name)}</option>`).join('')}</select></td><td class="n">${m.hp}</td><td><button data-hp="${esc(p)}" data-v="25" style="min-height:34px;padding:2px 6px">+25</button> <button data-hp="${esc(p)}" data-v="-25" style="min-height:34px;padding:2px 6px">−25</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No housemates yet.</p>'}</div>`}
+ else{const A=S.auction;body=`<div class="card"><h2>Event day</h2><div class="row">${[1,2,3].map(d=>`<button data-day="${d}" class="${S.day===d?'pri':''}">${DAYN[d].split(' · ')[0]}</button>`).join('')}</div><p class="hint">${DAYN[S.day]}</p></div>
+ <div class="card"><h2>Golden envelope</h2><p class="hint">${S.golden==='open'?'Hidden in the garden now. Only housemates with the golden envelope task can see it.':S.golden==='taken'?'Found and approved.':'Not hidden yet.'}</p><div class="row"><button data-gold>${S.golden==='open'?'Remove it':'Hide it in the garden'}</button></div></div>
+ <div class="card"><h2>The Grand Bidding</h2>${A&&A.open?`<p><b>${esc(A.n)}</b> · ${A.lead?`${A.price} HP by <b>${esc(nameOf(A.lead))}</b>`:`starts at ${A.s} HP`} · closing in ${aucLeft??'…'}s</p><div class="row"><button class="pri" data-sell>Sell now</button><button data-more>+15 seconds</button></div>`:`<label for="ln">Item</label><input id="ln" class="full" maxlength="40" value="Mystery Item"><label for="ld">Description</label><input id="ld" class="full" maxlength="100" value="An unknown reward, revealed after winning."><label for="ls">Starting bid</label><input id="ls" inputmode="numeric" value="50" style="width:110px"><div class="row"><button class="pri" data-lot>Open bidding</button></div>${A&&!A.open?`<p class="hint">Last item: ${esc(A.n)} · ${A.lead?esc(nameOf(A.lead))+' for '+A.price+' HP':'no bids'}</p>`:''}`}<p class="hint">Housemates bid from their own screens. Each bid must beat the last by 25 HP and fit their balance. A new bid adds time.</p></div>
+ <div class="card"><h2>Finale</h2><div class="row"><button data-close ${S.closed?'disabled':''}>${S.closed?'Earning is closed':'Close the earning period'}</button><button data-end>${S.ended?'Closing shown':'Show closing and awards'}</button></div><div class="row"><button data-reset>Reset the whole event</button></div></div>`}
+ side.innerHTML=`<div class="card"><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${ktab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>${body}`;
+ side.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ktab=b.dataset.tab;renderKuyaSide()});
+ side.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>announce(MSGS[+b.dataset.m][2],$('only')?.checked?[...sel]:null));
+ const sb=side.querySelector('[data-say]');if(sb)sb.onclick=()=>{const t=$('ct').value;if(!t.trim())return;announce(t,$('only').checked?[...sel]:null);$('ct').value=''};
+ side.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.p):sel.delete(c.dataset.p);const g=side.querySelector('[data-give]');if(g)g.textContent=`Give task to ${sel.size} housemate${sel.size===1?'':'s'}`});
+ side.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;sel.clear();if(q!=='none')all.forEach(([p,m])=>{if(q==='all'||(q==='live'&&live.has(p))||(q===m.a)||(q[0]==='f'&&+q.slice(1)===m.fam))sel.add(p)});renderKuyaSide()});
+ const tk=$('tk');if(tk){const ex=()=>{const k=tk.value;$('tkx').innerHTML=k==='goto'?`<label for="tka">Room</label><select id="tka" class="full">${rooms.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('')}</select>`:k==='custom'?`<label for="tkt">Task</label><input id="tkt" class="full" maxlength="120" placeholder="Example: Make a Christmas card for your family">`:k.startsWith('call-')?`<label for="tkt">Prompt (leave empty for a random one)</label><input id="tkt" class="full" maxlength="160" placeholder="${esc(CALLS[k.slice(5)][2][0])}">`:''};tk.onchange=ex;ex()}
+ const gb=side.querySelector('[data-give]');if(gb)gb.onclick=()=>{if(!sel.size){toast('Tick at least one housemate first');return}const k=$('tk').value;let arg='',text='';if(k==='goto')arg=+$('tka').value;if(k==='custom'){text=$('tkt').value.trim();if(!text){toast('Type the task first');return}}if(k.startsWith('call-'))text=$('tkt').value.trim()||pickR(CALLS[k.slice(5)][2]);giveTask([...sel],k,arg,text)};
+ if(ktab==='req')patchReqs(pend);
+ const all2=side.querySelector('[data-all]');if(all2)all2.onclick=()=>pendingReqs().forEach(r=>decide(r,true,r.amt));
+ const af=side.querySelector('[data-autofam]');if(af)af.onclick=()=>{const ps=all.filter(([,m])=>m.a==='parent');S.fams=ps.length?ps.map(([,m])=>({name:m.n+'\'s Family',slogan:'',sym:''})):[{name:'The House Family',slogan:'',sym:''}];ps.forEach(([p],i)=>S.members[p].fam=i);all.filter(([,m])=>m.a!=='parent'||!ps.length).forEach(([p])=>{let b=0;const c=i=>Object.values(S.members).filter(m=>m.fam===i).length;S.members[p].fam=-1;S.fams.forEach((f,i)=>{if(c(i)<c(b))b=i});S.members[p].fam=b});commit()};
+ const adf=side.querySelector('[data-addfam]');if(adf)adf.onclick=()=>{S.fams.push({name:'Family '+(S.fams.length+1),slogan:'',sym:''});commit()};
+ side.querySelectorAll('[data-fam]').forEach(s=>s.onchange=()=>{S.members[s.dataset.fam].fam=+s.value;commit()});
+ side.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{const m=S.members[b.dataset.hp],v=+b.dataset.v;m.hp+=v;if(v>0&&!S.closed)m.earned+=v;commit()});
+ side.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;commit()});
+ const gd=side.querySelector('[data-gold]');if(gd)gd.onclick=()=>{S.golden=S.golden==='open'?null:'open';commit()};
+ const lt=side.querySelector('[data-lot]');if(lt)lt.onclick=()=>{const n=$('ln').value.trim()||'Mystery Item',s=Math.max(25,parseInt($('ls').value,10)||50);openLot(n,$('ld').value.trim(),s)};
+ const sl=side.querySelector('[data-sell]');if(sl)sl.onclick=sellLot;const mo=side.querySelector('[data-more]');if(mo)mo.onclick=()=>{aucEnd+=15000};
+ const cl=side.querySelector('[data-close]');if(cl)cl.onclick=()=>{S.closed=true;commit();announce(MSGS.find(m=>m[1]==='Earning closed')[2])};
+ const en=side.querySelector('[data-end]');if(en)en.onclick=()=>{S.ended=true;commit();announce(MSGS.find(m=>m[1]==='House is closed')[2])};
+ const rs=side.querySelector('[data-reset]');if(rs)rs.onclick=()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='Tap again: erase all HP, tasks and families';return}const keep=S.members;S=freshS();Object.entries(keep).forEach(([p,m])=>S.members[p]={n:m.n,g:m.g,a:m.a,c:m.c,fam:-1,hp:0,earned:0,calls:0,spent:0,won:[]});commit()}}
+function patchReqs(pend){const box=$('rq');if(!box)return;const ids=new Set(pend.map(r=>r.id));[...box.children].forEach(c=>{if(!ids.has(c.dataset.id))c.remove()});
+ pend.forEach(r=>{if(box.querySelector(`[data-id="${CSS.escape(r.id)}"]`))return;const d=document.createElement('div');d.className='req';d.dataset.id=r.id;
+  d.innerHTML=`<div class="top"><span class="dot" style="background:${esc(S.members[r.pid]?.c||'#999')}"></span><b>${esc(nameOf(r.pid))}</b><span class="hint">${esc(new Date(r.ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</span></div><div><b>${esc(r.t)}</b>${r.fam?' <span class="tag">whole family</span>':''}</div>${r.note?`<div class="note"></div>`:''}<div class="row" style="margin:0"><input inputmode="numeric" aria-label="HP to give" value="${r.amt|0}"> <span class="hint">HP</span><button class="pri" data-ok>Approve</button><button data-no>Decline</button></div>`;
+  if(r.note)d.querySelector('.note').textContent=r.note;
+  d.querySelector('[data-ok]').onclick=()=>decide(r,true,d.querySelector('input').value);d.querySelector('[data-no]').onclick=()=>decide(r,false,0);box.appendChild(d)});
+ if(!pend.length&&!box.children.length)box.innerHTML='<p class="hint">No requests right now.</p>';else box.querySelector('p.hint')?.remove()}
+
+/* ================= shared rendering ================= */
+let refQ=false;function refresh(){if(refQ)return;refQ=true;requestAnimationFrame(()=>{refQ=false;if(mode==='kuya')renderKuyaSide();else if(mode==='player'&&me)renderPlayerSide();renderHead()})}
+function renderHead(){$('online').textContent=mode==='player'?(others.size?others.size+' other housemate'+(others.size===1?'':'s')+' here':'No other housemates yet')+(kuyaOn?' · Kuya is watching':''):others.size+' housemate'+(others.size===1?'':'s')+' online';$('who').textContent=mode==='kuya'?'You are Kuya':mode==='player'&&me?.n?me.n+' · '+(mem(me.pid)?.hp||0)+' HP':'…';$('sub').textContent=DAYN[S.day]+(S.closed?' · earning closed':'');
+ $('tools').innerHTML=mode==='player'?'<button id="act" type="button">Interact</button><button id="talkb" type="button">Talk</button><button id="view" type="button">'+(ov?'Follow me':'Whole house')+'</button>':mode==='kuya'?'<button id="view" type="button">'+(ov?'Follow selected':'Whole house')+'</button>':'';
+ $('act')&&($('act').onclick=interact);$('talkb')&&($('talkb').onclick=()=>greetM(nearMate?.pid));$('view')&&($('view').onclick=()=>{ov=!ov;renderHead()})}
+
+function drawMate(c,h,meFlag,t){
+ const X=h.x*T,Y=h.y*T,b=h.moving?Math.sin(h.step)*2:0,kid=h.a==='child',fem=h.g==='f';
+ c.beginPath();c.ellipse(X,Y+10,kid?9:11,kid?4:5,0,0,7);c.fillStyle='#0000003a';c.fill();
+ if(meFlag){c.beginPath();c.ellipse(X,Y+10,15,7,0,0,7);c.strokeStyle='#ffc72c';c.lineWidth=3;c.stroke()}
+ c.save();if(kid){c.translate(X,Y+11);c.scale(.72,.72);c.translate(-X,-Y-11)}
+ const ly=h.moving?Math.sin(h.step)*3:0;rr(c,X-7,Y+2+ly,5,9,2,fem?h.sk:'#33415c');rr(c,X+2,Y+2-ly,5,9,2,fem?h.sk:'#33415c');
+ if(fem){rr(c,X-10,Y-24+b,20,19,7,h.hr);rr(c,X-10,Y-10+b,20,14,7,h.c);c.beginPath();c.moveTo(X-9,Y+b);c.lineTo(X+9,Y+b);c.lineTo(X+12,Y+8+b);c.lineTo(X-12,Y+8+b);c.closePath();c.fillStyle=h.c;c.fill()}
+ else{rr(c,X-10,Y-10+b,20,16,7,h.c);c.fillStyle='#00000030';c.fillRect(X-10,Y+1+b,20,4)}
+ circ(c,X,Y-17+b,9,h.sk);c.beginPath();c.arc(X,Y-19+b,9.5,Math.PI*1.05,Math.PI*1.95);c.lineTo(X+9.5*(h.dir||1)*.2,Y-20+b);c.fillStyle=h.hr;c.fill();
+ circ(c,X+(h.dir||1)*3-2,Y-16+b,1.4,'#111');circ(c,X+(h.dir||1)*3+3,Y-16+b,1.4,'#111');if(fem)circ(c,X-(h.dir||1)*6,Y-23+b,3.5,h.c);
+ c.restore();
+ if(meFlag){const a=Math.sin(t/200)*3+(kid?8:0);c.beginPath();c.moveTo(X-6,Y-42+a);c.lineTo(X+6,Y-42+a);c.lineTo(X,Y-34+a);c.closePath();c.fillStyle='#ffc72c';c.fill();c.strokeStyle='#2a1216';c.lineWidth=1.5;c.stroke()}}
+function bubble(c,h,t,fsz){if(!h.bubble||h.bubble.until<t)return;const txt=h.bubble.t;c.font=`800 ${fsz}px Nunito,sans-serif`;const w=c.measureText(txt).width+fsz*1.2,x=h.x*T,y=h.y*T-46-fsz;rr(c,x-w/2,y-fsz*.9,w,fsz*1.8,fsz*.6,'#fff');c.beginPath();c.moveTo(x-5,y+fsz*.85);c.lineTo(x+5,y+fsz*.85);c.lineTo(x,y+fsz*.85+7);c.fillStyle='#fff';c.fill();c.fillStyle='#2a1216';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y)}
+
+const cv=$('game'),ctx=cv.getContext('2d');let dpr=1,sc=1,cam={x:W/2,y:H/2},first=true,focusPid=null;
+const stageRO=new ResizeObserver(()=>{dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)});stageRO.observe(cv);
+function frame(t,dt){
+ const cw=cv.width,ch=cv.height;if(!cw||!ch)return;
+ const fit=Math.min(cw/(W*T),ch/(H*T));const follow=mode==='player'&&me&&!ov?me:(mode==='kuya'&&focusPid&&ov===true?[...others.values()].find(a=>a.pid===focusPid):null);
+ const ts=follow?Math.max(fit,Math.min(cw/(T*15),ch/(T*10))):fit;const k=first?1:1-Math.exp(-dt*7);sc+=(ts-sc)*k;
+ const hw=cw/(2*sc*T),hh=ch/(2*sc*T);let tx=follow?follow.x:W/2,ty=follow?follow.y:H/2;
+ tx=W<=2*hw?W/2:Math.max(hw,Math.min(W-hw,tx));ty=H<=2*hh?H/2:Math.max(hh,Math.min(H-hh,ty));
+ const kc=first?1:1-Math.exp(-dt*8);cam.x+=(tx-cam.x)*kc;cam.y+=(ty-cam.y)*kc;first=false;
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#2b1a14';ctx.fillRect(0,0,cw,ch);
+ ctx.setTransform(sc,0,0,sc,cw/2-cam.x*T*sc,ch/2-cam.y*T*sc);ctx.drawImage(map,0,0);
+ const env=items.find(o=>o.id==='golden');if(visible(env)){const g=.5+Math.sin(t/250)*.5;ctx.save();ctx.shadowColor='#ffc72c';ctx.shadowBlur=10+g*10;rr(ctx,env.x*T+6,env.y*T+9,20,14,2,'#ffc72c');ctx.restore()}
+ if(goal){ctx.beginPath();ctx.arc(goal[0]*T+16,goal[1]*T+16,9,0,7);ctx.strokeStyle='rgba(255,199,44,.8)';ctx.lineWidth=3;ctx.stroke()}
+ if(near){ctx.beginPath();ctx.roundRect(near.x*T-3,near.y*T-3,near.w*T+6,near.h*T+6,8);ctx.strokeStyle='#ffc72c';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.lineDashOffset=-t/40;ctx.stroke();ctx.setLineDash([])}
+ if(mode==='player'&&me){const seen=new Set();myTasks().forEach(tk=>{const s=tStatus(tk);if(s==='done'||s==='sent')return;let it=null;if(tk.k==='daily'){const c=store.get(PK('clues'),{});it=Object.keys(c).length<3?items.find(o=>o.act==='clue'&&!c[o.id]):items.find(o=>o.act==='stage')}else it=locItem(TK[tk.k]?.[2]);if(!it||seen.has(it)||!visible(it))return;seen.add(it);const bx=(it.x+it.w/2)*T,by=it.y*T-10+Math.sin(t/220)*4;circ(ctx,bx,by,11,'#c8102e');ctx.fillStyle='#fff';ctx.font="800 16px 'Baloo 2',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1)})}
+ const fs=12.5*dpr/sc;ctx.font=`800 ${fs}px 'Baloo 2',Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+ rooms.forEach((r,i)=>{const lx=(r.x+r.w/2)*T,ly=r.y*T+fs*1.1,tw=ctx.measureText(r.n).width+fs*1.2;rr(ctx,lx-tw/2,ly-fs*.75,tw,fs*1.5,fs*.75,i===curRoom?'#ffc72cee':'#2a1216bb');ctx.fillStyle=i===curRoom?'#2a1216':'#fff';ctx.fillText(r.n,lx,ly+fs*.06)});
+ const list=[...others.values()];if(mode==='player'&&me&&me.n)list.push(me);list.sort((a,b)=>a.y-b.y);
+ list.forEach(h=>drawMate(ctx,h,h===me||(mode==='kuya'&&sel.has(h.pid)),t));
+ const nf=11.5*dpr/sc;ctx.font=`700 ${nf}px Nunito,sans-serif`;
+ list.forEach(h=>{const lab=h.n+' · '+roleOf(h),tw=ctx.measureText(lab).width+nf;const y=h.y*T+18+nf*.8;rr(ctx,h.x*T-tw/2,y-nf*.7,tw,nf*1.4,nf*.7,h===me||(mode==='kuya'&&sel.has(h.pid))?'#c8102e':'#000000a0');ctx.fillStyle='#fff';ctx.fillText(lab,h.x*T,y+nf*.05)});
+ list.forEach(h=>bubble(ctx,h,performance.now(),13*dpr/sc));
+ const mn=$('mini');if(mn){const mc=mn.getContext('2d');mc.drawImage(mb,0,0);list.forEach(h=>{circ(mc,h.x*4,h.y*4,h===me?4:3,h.c)})}
+}
+function update(dt){const mo=modalOpen();
+ others.forEach(a=>{const k=1-Math.exp(-dt*10);const d=Math.hypot(a.tx-a.x,a.ty-a.y);if(d>4){a.x=a.tx;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k}if(a.moving)a.step+=dt*12});
+ if(mode!=='player'||!me||!me.n)return;
+ if(!mo){let vx=pad[0],vy=pad[1];if(keys.has('arrowleft')||keys.has('a'))vx-=1;if(keys.has('arrowright')||keys.has('d'))vx+=1;if(keys.has('arrowup')||keys.has('w'))vy-=1;if(keys.has('arrowdown')||keys.has('s'))vy+=1;
+  if(vx||vy){me.path=[];goal=null;const l=Math.hypot(vx,vy),sp=4.6*dt;const nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;if(!hit(nx,me.y))me.x=nx;if(!hit(me.x,ny))me.y=ny;if(vx)me.dir=vx<0?-1:1;me.moving=true;me.step+=dt*12}else{follow(me,4.6,dt);if(!me.path.length)goal=null}}else me.moving=false;
+ const ri=roomOf(me.x,me.y);if(ri>=0&&ri!==curRoom){curRoom=ri;banner.textContent=rooms[ri].n;if(!near)sayMsg('<b>'+esc(rooms[ri].n)+':</b> '+esc(rooms[ri].d),3.5);
+  const gt=myTasks().find(t=>t.k==='goto'&&+t.arg===ri&&tStatus(t)!=='done');if(gt){const a=store.get(PK('arrived'),{});a[gt.id]=1;store.set(PK('arrived'),a);toast('Task done: you are in the '+rooms[ri].n,true)}refresh();pushPresence(true)}
+ if(msgT>0){msgT-=dt;if(msgT<=0)showPrompt()}
+ const nn=mo?null:nearest(me);let nm=null,bd=1.3;if(!mo)others.forEach(a=>{const d=Math.hypot(a.x-me.x,a.y-me.y);if(d<bd){bd=d;nm=a}});if(nn!==near||nm!==nearMate){near=nn;nearMate=nn?null:nm;if(msgT<=0)showPrompt()}
+ pushPresence(false)}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt);frame(t,dt)}catch(err){console.error(err)}requestAnimationFrame(loop)}
+
+/* ---------- input ---------- */
+const KM=['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'];
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),tag=e.target.tagName;if(modalOpen()){if(k==='escape'&&mode==='player'&&me?.n)closeM();return}if(/INPUT|TEXTAREA|SELECT/.test(tag)||mode!=='player')return;
+ if(KM.includes(k)){keys.add(k);e.preventDefault()}else if(k==='e'||(k===' '&&tag!=='BUTTON')){e.preventDefault();if(!e.repeat)interact()}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('#pad [data-d]').forEach(b=>{const d=b.dataset.d.split(',').map(Number);b.addEventListener('pointerdown',e=>{e.preventDefault();pad=d;b.setPointerCapture?.(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{pad=[0,0]})});
+function toWorld(e){const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*dpr,py=(e.clientY-b.top)*dpr;return[(px-cv.width/2)/(sc*T)+cam.x,(py-cv.height/2)/(sc*T)+cam.y]}
+cv.addEventListener('pointerdown',e=>{if(modalOpen())return;const[wx,wy]=toWorld(e);let pick=null,bd=.8;others.forEach(a=>{const d=Math.hypot(a.x-wx,a.y-.3-wy);if(d<bd){bd=d;pick=a}});
+ if(mode==='kuya'){if(pick){sel.has(pick.pid)?sel.delete(pick.pid):sel.add(pick.pid);focusPid=pick.pid;refresh()}return}
+ if(mode==='player'&&me?.n){if(pick){greetM(pick.pid);return}walkTo(Math.floor(wx),Math.floor(wy))}});
+
+/* ---------- live wiring ---------- */
+let kuyaOn=false;function onPeers(list){const seen=new Set();let kuyaHere=false;
+ for(const p of list){if(p.sameTab)continue;const pr=p.presence||{};if(pr.role==='kuya'){kuyaHere=true;continue}if(pr.role!=='player'||typeof pr.x!=='number'||!pr.pid)continue;seen.add(p.peer);
+  let a=others.get(p.peer);const fresh=!a;if(!a){a={peer:p.peer,x:pr.x,y:pr.y,step:0};others.set(p.peer,a)}
+  Object.assign(a,{pid:String(pr.pid).slice(0,80),n:String(pr.n||'Housemate').slice(0,14),g:pr.g==='f'?'f':'m',a:pr.a==='child'?'child':'parent',c:/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#999999',hr:/^#[0-9a-f]{6}$/i.test(pr.hr)?pr.hr:'#222222',sk:/^#[0-9a-f]{6}$/i.test(pr.sk)?pr.sk:'#c98d5f',tx:+pr.x||0,ty:+pr.y||0,dir:pr.d===-1?-1:1,moving:!!pr.mv,rm:pr.rm|0,reqs:Array.isArray(pr.reqs)?pr.reqs.slice(0,6):[],bid:pr.bid&&typeof pr.bid==='object'?pr.bid:null});
+  const sy=pr.say;if(sy&&typeof sy.t==='string'&&sy.ts!==a.sayTs){a.sayTs=sy.ts;if(!fresh||Date.now()-sy.ts<6000){a.bubble={t:sy.t.slice(0,24),until:performance.now()+5000};if(mode==='player'&&me&&(sy.to===me.pid||(!sy.to&&Math.hypot(pr.x-me.x,pr.y-me.y)<5)))toast(a.n+' says: '+sy.t.slice(0,24))}}}
+ [...others.keys()].forEach(k=>{if(!seen.has(k))others.delete(k)});
+ kuyaOn=kuyaHere;if(mode==='kuya')kuyaSeePeers();refresh()}
+function onState(snap){if(!snap.exists){if(!snap.metadata.fromCache){stateReady=true;if(mode==='kuya'){S=freshS();commit()}}refresh();return}
+ if(mode==='kuya'&&(writing||pendingW)&&stateReady)return;const d=snap.data();S=Object.assign(freshS(),JSON.parse(JSON.stringify(d)));if(!snap.metadata.fromCache)stateReady=true;
+ if(mode==='player')playerOnState();if(mode==='kuya'){kuyaSeePeers();if(S.auction?.open&&!aucTimer){aucEnd=Date.now()+20000;aucTimer=setInterval(aucTick,1000)}}refresh()}
+function offline(why){mode='offline';$('side').innerHTML=`<div class="card"><h2>Live house not available here</h2><p>${why}</p><p>The live version works when the house is opened from its claude.ai link by someone it has been shared with.</p><div class="row"><a class="pri" href="practice.html" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none">Open the practice house</a></div></div>`;$('sub').textContent='Practice mode is available on one device.';$('who').textContent='Offline'}
+const withT=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+async function boot(){requestAnimationFrame(t=>{last=t;loop(t)});
+ if(!window.claude?.use){offline('This copy of the page was opened outside claude.ai.');return}
+ const use=n=>withT(window.claude.use(n).catch(()=>null),15000);
+ [user,room,db,tts]=await Promise.all([use('user'),use('room'),use('db'),use('tts')]);
+ if(!room||!db){offline('This view could not connect to the live house. Make sure you are signed in to claude.ai and the house was shared with you.');return}
+ owner=!!(await user?.isOwner?.().catch(()=>false));
+ let asPlayer=false;try{asPlayer=sessionStorage.getItem('pbbl-asplayer')==='1'}catch(e){asPlayer=store.get('asplayer',false)}mode=owner&&!asPlayer?'kuya':'player';
+ if(owner){$('swap').hidden=false;$('swap').textContent=mode==='kuya'?'View as player':'Back to Kuya';$('swap').onclick=()=>{try{sessionStorage.setItem('pbbl-asplayer',mode==='kuya'?'1':'0')}catch(e){store.set('asplayer',mode==='kuya')}location.reload()}}
+ document.body.classList.toggle('kmode',mode==='kuya');
+ let uid=null;try{uid=await user?.id?.()}catch(e){}
+ if(mode==='player'){let pid=uid||store.get('pid',null);if(!pid){pid='p'+Math.random().toString(36).slice(2,10);store.set('pid',pid)}if(owner)pid='kuya-test-'+pid.slice(-6);const st=findNear(37,31);me={pid,x:st[0]+.5,y:st[1]+.5,dir:1,step:0,moving:false,path:[]};const prof=store.get('prof',null);if(prof)Object.assign(me,prof);}
+ else{ov=true;room.presence({role:'kuya'}).catch(()=>{})}
+ const timer=setTimeout(()=>{if(!stateReady)toast('The house data is slow to load. It may be out of date.')},10000);
+ db.doc('house/state').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);onState(s)},e=>{clearTimeout(timer);toast('Lost the connection to the house data ('+(e?.code||'error')+')')});
+ room.onPeers(ch=>onPeers(ch.peers),e=>toast('Live room unavailable ('+(e?.code||'error')+')'));
+ room.on('kuya',m=>{if(m.sameTab)return;const d=m.data||{};if(typeof d.text!=='string')return;if(mode==='player'&&(!Array.isArray(d.to)||d.to.includes(me?.pid)))showKuya(d.text.slice(0,1500))});
+ room.on('tick',m=>{if(mode!=='player')return;const l=m.data?.left;if(typeof l==='number'){aucLeft=l;renderAuction()}});
+ refresh();
+ if(mode==='player'&&!me.n)register();else if(mode==='player')pushPresence(true)}
+boot();
+}
+</script>
+</body></html>
