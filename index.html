@@ -445,7 +445,7 @@ function playerGate(){if(mode!=='player'||!me||evicted||!stateReady)return;
  if(!me.n){if(gateOn||modalOpen())return;
   /* Phones only allow sound after a tap, so the message opens on a tap. */
   poster('invite',`<p class="tag">Incoming message</p><p class="miss" style="font-size:40px">● REC</p><p>An unidentified message was sent to you.</p>`,'Open the message',()=>{
-   speak(PHMSG[1]);poster('missing',missingHtml(),'Register as a housemate',()=>{mark(2);register()})});return}
+   speak(PHMSG[1]);poster('missing',missingHtml(),'Register',()=>{mark(2);register()})});return}
  if(modalOpen())return;
  const m=mem(me.pid);if(seen<3&&m?.no)return poster('idcard',idHtml(m),'Start my stay',()=>{mark(3);refresh()})}
 const missingHtml=()=>`<p class="miss">MISSING</p><p class="quote">“THE HOUSE IS READY.<br>THE HOUSEMATES HAVE BEEN SELECTED.”</p><p class="src">UNKNOWN SOURCE</p>`;
