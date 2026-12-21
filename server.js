@@ -9,6 +9,8 @@ let state=null;try{state=JSON.parse(fs.readFileSync(STATE,'utf8'))}catch(e){}
 let saveT=null;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>fs.writeFile(STATE,JSON.stringify(state),()=>{}),500)};
 const clients=new Map();// peer -> {res,uid,presence,seen}. res is null for screens that poll instead of streaming.
 // Counters start at the boot time, so screens left open across a restart (a deploy, or the host waking up) still see new messages as newer.
+// Task photos live in memory only: a restart clears them. Up to 300 KB each, the latest 200 kept.
+const photos=new Map();
 let seq=Date.now(),sv=Date.now();const log=[];// recent Kuya messages, for polling screens
 const sendAll=(ev,data)=>clients.forEach(c=>c.res&&send(c.res,ev,data));
 function touch(peer,uid){let c=clients.get(peer);if(!c){c={res:null,uid,presence:{},seen:Date.now()};clients.set(peer,c);bcastPeers()}c.seen=Date.now();if(uid)c.uid=uid;return c}
@@ -37,6 +39,17 @@ http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x');
   const old=clients.get(peer);clients.set(peer,{res,uid,presence:old?old.presence:{},seen:Date.now()});send(res,'snap',{sv,state});send(res,'peers',peerList());bcastPeers();
   const ka=setInterval(()=>{res.write(': ka\n\n');const c=clients.get(peer);if(c&&c.res===res)c.seen=Date.now()},15000);
   req.on('close',()=>{clearInterval(ka);if(clients.get(peer)?.res===res){clients.delete(peer);bcastPeers()}});return}
+ if(req.method==='POST'&&u.pathname==='/photo'){if(req.headers['content-type']!=='application/json'){res.writeHead(415);return res.end()}
+  let raw='';for await(const c of req){raw+=c;if(raw.length>450000){res.writeHead(413);return res.end('{}')}}
+  let b;try{b=JSON.parse(raw)}catch(e){res.writeHead(400);return res.end('{}')}
+  const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data||''));if(!m){res.writeHead(400);return res.end('{}')}
+  const buf=Buffer.from(m[2],'base64');if(!buf.length||buf.length>300*1024){res.writeHead(413);return res.end('{}')}
+  const id=crypto.randomBytes(9).toString('hex');photos.set(id,{buf,type:m[1],ts:Date.now(),uid:String(b.uid||'').slice(0,40)});while(photos.size>200)photos.delete(photos.keys().next().value);
+  res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({id}))}
+ if(req.method==='GET'&&u.pathname.startsWith('/photo/')){const id=u.pathname.slice(7).replace(/[^a-f0-9]/g,'');const ph=photos.get(id);
+  if(u.searchParams.get('k')!==TOKEN){res.writeHead(403);return res.end()}
+  if(!ph){res.writeHead(404,{'content-type':'text/plain'});return res.end('This photo is gone (the server restarted).')}
+  res.writeHead(200,{'content-type':ph.type,'cache-control':'private, max-age=86400'});return res.end(ph.buf)}
  if(req.method==='POST'&&u.pathname==='/api'){if(req.headers['content-type']!=='application/json'){res.writeHead(415);return res.end()}const b=await body(req);const admin=b.token===TOKEN;if(b.peer&&clients.has(b.peer))clients.get(b.peer).seen=Date.now();
   if(b.op==='presence'){const c=touch(String(b.peer||'').slice(0,40),String(b.uid||'').slice(0,40));const p=b.presence;if(!p||typeof p!=='object'||JSON.stringify(p).length>4096){res.writeHead(400);return res.end('{}')}c.presence=p;bcastPeers()}
   else if(b.op==='emit'){if(!admin){res.writeHead(403);return res.end('{}')}const m={seq:++seq,topic:String(b.topic).slice(0,48),data:b.data,peer:b.peer,by:b.uid};log.push(m);if(log.length>60)log.shift();sendAll('emit',m)}

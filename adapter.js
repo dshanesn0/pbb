@@ -41,4 +41,6 @@ const db={doc:path=>({set:async d=>{if(!KUYA)throw{code:'permission_denied'};ls(
  onSnapshot:(f,err)=>{snapCb.push(f);if(sv>=0&&!(snap===null&&KUYA&&ls('pbbw-backup')))setTimeout(()=>f(mk()),0);else if(sv<0)poll();return()=>{snapCb=snapCb.filter(x=>x!==f)}}})};
 const user={isOwner:async()=>KUYA,canEdit:async()=>KUYA,id:async()=>uid};
 window.claude={use:async n=>({room,db,user})[n]||null};
+// Task photos: players upload a shrunk photo; only Kuya can view them.
+window.pbbPhoto={upload:async d=>{const r=await fetch('/photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({peer,uid,data:d})});if(!r.ok)throw new Error(r.status===413?'too_big':'upload_failed');return (await r.json()).id},url:id=>KUYA?'/photo/'+encodeURIComponent(id)+'?k='+TOKEN:null};
 connect();if(KUYA)setInterval(()=>post({op:'ping'}).catch(()=>{}),240000);})();
