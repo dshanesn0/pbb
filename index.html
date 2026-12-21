@@ -170,13 +170,14 @@ const rooms=[
  {n:'Kitchen',sh:'Kitchen',x:30,y:12,w:8,h:9,f:['#ffffff','#e4e9ee'],d:'Stove, island and a full fridge. Cook for everyone.'},
  {n:'Dining area',sh:'Dining',x:39,y:12,w:8,h:9,f:['#e8c9a0','#e0c095'],d:'One long table so the whole house eats together.'},
  {n:'Control Room',sh:'Control',x:1,y:22,w:10,h:11,f:['#3b4252','#363c4b'],d:'House Station: Override the System. Find the command sequence and the password.'},
- {n:'Bedroom',sh:'Bedroom',x:12,y:22,w:9,h:11,f:['#f8c8dc','#f3bed4'],d:'Sleep here to end the day. Kuya sometimes hides secret missions under the pillow.'},
+ {n:"Boys' room",sh:"Boys' room",x:12,y:22,w:4,h:11,f:['#bcd6f5','#b2cdf0'],d:'The boys sleep here. Kuya sometimes hides secret missions under the pillow.'},
  {n:'Diary Room',sh:'Diary Room',x:22,y:22,w:6,h:11,f:['#3a1622','#341320'],d:'House Station: Confession Cards. Sit in the chair and talk to Kuya.'},
  {n:'Observation Room',sh:'Observation',x:29,y:22,w:5,h:11,f:['#283a4a','#243544'],d:'House Station: What\'s Missing? Watch closely.'},
  {n:'House entrance',sh:'Entrance',x:35,y:22,w:6,h:11,f:['#e9e2f0','#e0d8ea'],d:'The nomination board and the main door. On the last night, the door opens.'},
- {n:'Secret Room',sh:'Secret Room',x:42,y:22,w:5,h:11,f:['#4a3a10','#42340e'],d:'House Station: The Hidden Rule. You found the golden door.'}
+ {n:'Secret Room',sh:'Secret Room',x:42,y:22,w:5,h:11,f:['#4a3a10','#42340e'],d:'House Station: The Hidden Rule. You found the golden door.'},
+ {n:"Girls' room",sh:"Girls' room",x:17,y:22,w:4,h:11,f:['#f8c8dc','#f3bed4'],d:'The girls sleep here. Kuya sometimes hides secret missions under the pillow.'}
 ];
-const doors=[[15,11],[16,11],[25,11],[26,11],[21,5],[21,6],[34,5],[34,6],[42,11],[43,11],[11,15],[11,16],[29,15],[29,16],[38,15],[38,16],[5,21],[6,21],[15,21],[16,21],[11,26],[11,27],[24,21],[25,21],[31,21],[32,21],[39,21],[40,21],[41,27]];
+const doors=[[15,11],[16,11],[25,11],[26,11],[21,5],[21,6],[34,5],[34,6],[42,11],[43,11],[11,15],[11,16],[29,15],[29,16],[38,15],[38,16],[5,21],[6,21],[14,21],[15,21],[17,21],[18,21],[11,26],[11,27],[24,21],[25,21],[31,21],[32,21],[39,21],[40,21],[41,27]];
 const STN={diary:'Diary Room',locks:'Game Room',observe:'Observation Room',secret:'Secret Room',comm:'Communication Room',control:'Control Room'};
 const items=[
  {x:3,y:3,w:9,h:5,k:'pool',s:'Splash! The water is cool. Kuya reminds you: no diving.'},
@@ -199,8 +200,8 @@ const items=[
  {id:'c1',act:'clue',x:37,y:12,w:1,h:2,k:'fridge',s:'The fridge is stocked with this week\'s budget.'},{x:32,y:15,w:3,h:2,k:'island',s:'The kitchen island, where everyone ends up chatting.'},
  {id:'c3',act:'clue',x:41,y:14,w:4,h:4,k:'dtable',s:'Kain na! The whole house gathers here for dinner.'},{x:46,y:13,w:1,h:3,k:'counter',s:'Plates, rice cooker and a jug of iced tea.'},
  {act:'control',x:2,y:28,w:6,h:2,k:'console',lb:'Play Override the System'},{x:1,y:22,w:4,h:1,k:'screens',s:'Security feeds of every room. Kuya sees all.'},{x:7,y:22,w:3,h:1,k:'screens',s:'Security feeds of every room. Kuya sees all.'},
- {act:'bed',x:18,y:23,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:18,y:27,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},{act:'bed',x:14,y:30,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:17,y:30,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},
- {x:12,y:23,w:1,h:2,k:'vanity',s:'A mirror and a lot of skincare.'},
+ {act:'bed',x:19,y:24,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:12,y:24,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},{act:'bed',x:19,y:29,w:2,h:3,k:'bed',c:'#e0569b',lb:'Go to bed'},{act:'bed',x:12,y:29,w:2,h:3,k:'bed',c:'#2f6fd6',lb:'Go to bed'},
+ {x:17,y:26,w:1,h:2,k:'vanity',s:'A mirror and a lot of skincare.'},
  {act:'diary',x:24,y:28,w:2,h:2,k:'chair',lb:'Sit in the Diary Room chair'},
  {x:23,y:32,w:4,h:1,k:'screen',s:'The eye on the screen blinks back at you.'},
  {act:'observe',x:29,y:32,w:5,h:1,k:'screens',lb:'Play What\'s Missing?'},{x:30,y:26,w:3,h:1,k:'bench',s:'A viewing bench.'},
@@ -366,7 +367,7 @@ const TK={intro:['Introduce yourself (Task Stage)','Introduce yourself on the Ta
  family:DAY1_ONLY?['Create your family (family heads)','Create your family: name, slogan, symbol and members','tv',50,1]:['Family identity (Living room TV)','Build your family identity at the TV','tv',100,1],
  golden:['Find the golden envelope (Garden)','Find the golden envelope in the garden','golden',50,1],
  daily:['Daily task: 3 clues (Task Stage)','Daily task: find 3 clues, then answer on the stage','stage',100,0],
- mission:['Secret mission (Bedroom pillow)','Secret mission: check under your pillow','bed',75,0],
+ mission:['Secret mission (bedroom pillow)','Secret mission: check under your pillow','bed',75,0],
  stations:['House Stations: any 3','House Stations: play any 3 of the 6','station',0,0],
  'st-diary':['Station: Diary Room','Play Confession Cards in the Diary Room','diary',0,0],
  'st-locks':['Station: Game Room','Play The Three Locks in the Game Room','locks',0,0],
@@ -395,7 +396,7 @@ const MSGS=[
  ['House','Fam War begins','Housemates, Fam War begins now. Families, report to the Fam War board in the garden.'],
  ['House','Nomination Night','Housemates, Nomination Night begins. Cast your nominations at the Entrance board.'],
  ['House','Kuya is calling','Kuya is calling. Housemates, stay alert.'],
- ['House','Lights out','Housemates, lights out in ten minutes. Please proceed to the Bedroom.'],
+ ['House','Lights out','Housemates, lights out in ten minutes. Please proceed to your bedrooms.'],
  ['House','Be kind reminder','Housemates, remember: be kind, keep it family-friendly, and you can always say, Kuya, pass.'],
  ['House','Well done','Well done, housemates. Kuya is proud of you.'],
  ['Finale','Earning closed','Housemates, the earning period is officially closed.'],
@@ -564,7 +565,7 @@ function doAct(o){const a=o.act;if(a==='hunt')return openHunt(o);{const ots=objT
  case 'famwar':{const t=findTask(t=>t.k==='famwar'||t.k==='finalfam');if(!t)return noTask('Fam War board');return t.k==='famwar'?famWar(t):finalFam(t)}
  case 'golden':{if(S.golden!=='open'||peerGold())return msgM('The golden envelope',kuya('Kuya:','Someone already found the golden envelope.'));const t=findTask(t=>t.k==='golden')||(DAY1_ONLY?{id:'golden1-'+me.pid,k:'golden'}:null);if(!t)return;store.set(PK('gold'),{t:Date.now(),r:S.goldRound||0});pushPresence(true);if(t.id.startsWith('golden1-')&&(store.get(PK('subs'),{})[t.id]||[]).length)return msgM('The golden envelope',kuya('Kuya:','You already reported it. Kuya will check.'));submit(t,TK.golden[3],'Found the golden envelope!');return msgM('The golden envelope',kuya('PLOT TWIST.','You found it! Kuya will confirm your family\'s head start. Look for the golden door near the entrance.'))}
  case 'clue':{const t=findTask(t=>t.k==='daily');if(!t){sayMsg('<b>'+esc(me.n)+'</b> · '+esc(o.s),4);return}const c=store.get(PK('clues'),{});c[o.id]=1;store.set(PK('clues'),c);const n=Object.keys(c).length;refresh();return msgM('You found a clue!',kuya('Kuya\'s note:',CLUES[o.id])+`<p>${n<3?`${3-n} more hidden around the house: the Kitchen, the Garden and the Dining area.`:'You have all three. Take your answer to the Task Stage.'}</p>`)}
- case 'bed':{const t=findTask(t=>t.k==='mission');if(t)return mission(t);return msgM('The Bedroom','<p>You lie down for a quick rest. Kuya will wake you when it\'s time.</p>')}
+ case 'bed':{const t=findTask(t=>t.k==='mission');if(t)return mission(t);return msgM('Bedtime','<p>You lie down for a quick rest. Kuya will wake you when it\'s time.</p>')}
  case 'nominate':{const t=findTask(t=>t.k==='nominate');if(!t)return noTask('Nomination board');return nominate(t)}
  case 'exit':return S.ended?closingM():msgM('The main door',kuya('Kuya:',esc(me.n)+', the main door stays closed until the house is officially closed.'))
  }}
