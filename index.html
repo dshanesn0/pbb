@@ -315,7 +315,7 @@ const CALLS={truth:['Truth Call',20,['What is your most embarrassing family memo
  whisper:['Whisper Call',50,['Get someone to say “Maraming salamat po” in the next 10 minutes.','Make someone laugh without saying a word.','Get someone to give you a high five.']]};
 // task kinds: [label for Kuya, player text, where, default HP, family award]
 const TK={intro:['Introduce yourself (Task Stage)','Introduce yourself on the Task Stage','stage',50,0],
- family:DAY1_ONLY?['Create your family (family heads)','Create your family: name, slogan, symbol and members','tv',100,1]:['Family identity (Living room TV)','Build your family identity at the TV','tv',100,1],
+ family:DAY1_ONLY?['Create your family (family heads)','Create your family: name, slogan, symbol and members','tv',50,1]:['Family identity (Living room TV)','Build your family identity at the TV','tv',100,1],
  golden:['Find the golden envelope (Garden)','Find the golden envelope in the garden','golden',50,1],
  daily:['Daily task: 3 clues (Task Stage)','Daily task: find 3 clues, then answer on the stage','stage',100,0],
  mission:['Secret mission (Bedroom pillow)','Secret mission: check under your pillow','bed',75,0],
@@ -360,7 +360,7 @@ const PH=[
  {n:'Phase 2 · The capture',sh:'Capture',btn:'Announce: The selection is complete',does:'Kuya welcomes the housemates. Each screen gets an Enter the house button, and housemates sign in with their name, role and shirt color.'},
  {n:'Phase 3 · Housemate registration',sh:'Registration',btn:'Form families and give out housemate IDs',does:'Families form with the parents leading. Every housemate gets a housemate number, an ID like PBB-T-01, their family and starting HP on an ID card.'},
  {n:'Phase 4 · First task',sh:'Get to know you',btn:'Give the introduction task to everyone',does:'Every housemate goes to the Task Stage and answers the four PBB introduction questions. Up to 50 HP each when you approve.'},
- {n:'Phase 5 · Family formation',sh:'Family formation',btn:'Give the family task to family heads',does:'Every parent (family head) gets a task to create a family: name, slogan, symbol, introduction, and which housemates join. Approving a family makes it official. Give 100 HP per member to the best identity and 0 to the rest.'},
+ {n:'Phase 5 · Family formation',sh:'Family formation',btn:'Give the family task to family heads',does:'Every parent (family head) gets a task to create a family: name, slogan, symbol, introduction, and which housemates join. Approving a family makes it official. Every family gets 50 HP per member by default; change it to 100 for the best identity.'},
  {n:'Plot twist · The Golden Door',sh:'Golden Door',btn:'Hide the golden clue',does:'A golden envelope glows somewhere in the garden for everyone. The first family to find it gets a head start (50 HP per member when you approve).'},
  {n:'Lights out',sh:'Lights out',btn:'End Day 1',does:'Kuya says goodnight and Day 1 ends.'}];
 const PHMSG=[null,
@@ -368,7 +368,7 @@ const PHMSG=[null,
  'THE SELECTION IS COMPLETE. You may not know where you are. You may not understand why you were chosen. But one thing is certain: you are now part of something bigger than yourselves. From this moment forward, you will be known as HOUSEMATES. Welcome to the Big Brother House.',
  'Housemates, you are now registered. Look at your screen for your housemate number, your housemate ID, and your family.',
  'Housemates, your first task: Get to Know Your Housemates. Go to the Task Stage and give your PBB-style introduction.',
- 'Housemates, it is time to form your families. Family heads, create your family: choose your family name, slogan, symbol, and your members, then present it to Kuya. The best family identity wins 100 House Points for every member.',
+ 'Housemates, it is time to form your families. Family heads, create your family: choose your family name, slogan, symbol, and your members, then present it to Kuya. Every family earns 50 House Points per member, and the best family identity wins 100.',
  'Housemates, a plot twist. The Golden Door has opened. A golden envelope is hidden somewhere in the garden. The first family to find it gets a head start for tomorrow.',
  'Housemates, Day 1 is over. Lights out. Kuya will see you tomorrow. Goodnight, housemates.'];
 /* What players READ is short; Kuya's voice still says the full line. '' means voice only (a poster already shows it). */
@@ -445,7 +445,7 @@ function playerGate(){if(mode!=='player'||!me||evicted||!stateReady)return;
  if(!me.n){if(gateOn||modalOpen())return;
   /* Phones only allow sound after a tap, so the message opens on a tap. */
   poster('invite',`<p class="tag">Incoming message</p><p class="miss" style="font-size:40px">● REC</p><p>An unidentified message was sent to you.</p>`,'Open the message',()=>{
-   speak(PHMSG[1]);poster('missing',missingHtml(),'Register as a housemate',()=>{mark(2);register()})});return}
+   speak(PHMSG[1]);poster('missing',missingHtml(),'Register',()=>{mark(2);register()})});return}
  if(modalOpen())return;
  const m=mem(me.pid);if(seen<3&&m?.no)return poster('idcard',idHtml(m),'Start my stay',()=>{mark(3);refresh()})}
 const missingHtml=()=>`<p class="miss">MISSING</p><p class="quote">“THE HOUSE IS READY.<br>THE HOUSEMATES HAVE BEEN SELECTED.”</p><p class="src">UNKNOWN SOURCE</p>`;
@@ -498,7 +498,7 @@ function introTask(t){const qs=['What makes you a worthy housemate?','What is yo
 function famForm(t){if(DAY1_ONLY)return headForm(t);openM(`<p class="sub">Task from Kuya · <span class="hp">100 HP per member</span> if Kuya approves</p><h2>Build your family identity</h2><p>Your family: <b>${esc(famName(mem(me.pid)?.fam))}</b></p><label for="fn">Family name</label><input id="fn" maxlength="28" placeholder="Example: Lilian's Echelon"><label for="fs">Slogan</label><input id="fs" maxlength="60" placeholder="Example: Sama-sama, panalo!"><label for="fy">Symbol</label><select id="fy">${['Parol','Star','Crown','Heart','Eye','Fire'].map(s=>`<option>${s}</option>`).join('')}</select><div class="row"><button class="pri" data-s>Present to Kuya</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{const n=m.querySelector('#fn').value.trim(),s=m.querySelector('#fs').value.trim();if(!n||!s){m.querySelector('[data-s]').textContent='Add a name and slogan';return}submit(t,100,`${n} · “${s}” · ${m.querySelector('#fy').value}`,{name:n.slice(0,28),slogan:s.slice(0,60),sym:m.querySelector('#fy').value});closeM()})})}
 function headForm(t){const mine=mem(me.pid);if(mine&&mine.fam>=0&&S.fams[mine.fam])return msgM('Your family',kuya('Kuya:','You are already in '+esc(famName(mine.fam))+'.'));
  const free=Object.entries(S.members).filter(([p,x])=>p!==me.pid&&!(x.fam>=0&&S.fams[x.fam]));
- openM(`<p class="sub">Family formation · family head · <span class="hp">100 HP per member</span> for the best identity</p><h2>Create your family</h2>
+ openM(`<p class="sub">Family formation · family head · <span class="hp">50 HP per member</span>, 100 for the best identity</p><h2>Create your family</h2>
  <label for="fn">Family name</label><input id="fn" maxlength="28" placeholder="Example: Lilian's Echelon">
  <label for="fs">Slogan</label><input id="fs" maxlength="60" placeholder="Example: Sama-sama, panalo!">
  <label for="fy">Symbol</label><select id="fy">${['Parol','Star','Crown','Heart','Eye','Fire'].map(s=>`<option>${s}</option>`).join('')}</select>
@@ -508,7 +508,7 @@ function headForm(t){const mine=mem(me.pid);if(mine&&mine.fam>=0&&S.fams[mine.fa
   const n=m.querySelector('#fn').value.trim(),s=m.querySelector('#fs').value.trim(),y=m.querySelector('#fy').value,intro=m.querySelector('#fi').value.trim();
   if(!n||!s){m.querySelector('[data-s]').textContent='Add a family name and slogan';return}
   const mem2=[...m.querySelectorAll('[data-fm]:checked')].map(c=>c.dataset.fm).slice(0,12);
-  submit(t,100,`${n} · “${s}” · ${y}${mem2.length?' · members: '+mem2.map(nameOf).join(', '):''}${intro?'\n'+intro:''}`.slice(0,220),{name:n.slice(0,28),slogan:s.slice(0,60),sym:y,intro:intro.slice(0,200),members:mem2});closeM()})})}
+  submit(t,50,`${n} · “${s}” · ${y}${mem2.length?' · members: '+mem2.map(nameOf).join(', '):''}${intro?'\n'+intro:''}`.slice(0,220),{name:n.slice(0,28),slogan:s.slice(0,60),sym:y,intro:intro.slice(0,200),members:mem2});closeM()})})}
 function dailyTask(t){const c=store.get(PK('clues'),{});const got=['c1','c2','c3'].filter(k=>c[k]);
  if(got.length<3)return msgM('Daily task: The Collective House',`<p>Kuya hid three clues: in the Kitchen, the Garden and the Dining area. You have ${got.length} of 3.</p>${got.map(k=>`<p>• ${CLUES[k]}</p>`).join('')}`);
  openM(`<p class="sub">Daily task · <span class="hp">100 HP</span></p><h2>The Collective House</h2>${got.map(k=>`<p>• ${CLUES[k]}</p>`).join('')}<label for="ans">Your answer</label><input id="ans" maxlength="20" autocomplete="off"><p id="fb" class="sub"></p><div class="row"><button class="pri" data-s>Answer</button><button data-x>Later</button></div>`,m=>{on('[data-x]',closeM);on('[data-s]',()=>{const v=m.querySelector('#ans').value.trim();if(v.toUpperCase()==='BELEN'){submit(t,100,'Answered: '+v);msgM('Correct!',kuya('Kuya:','The answer is BELEN. Kuya will confirm your 100 HP.'))}else m.querySelector('#fb').textContent='Not quite. Read the clues again.'})})}
