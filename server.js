@@ -8,7 +8,8 @@ const TOKEN=PIN?crypto.createHash('sha256').update('pbb-takeover:'+PIN).digest('
 let state=null;try{state=JSON.parse(fs.readFileSync(STATE,'utf8'))}catch(e){}
 let saveT=null;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>fs.writeFile(STATE,JSON.stringify(state),()=>{}),500)};
 const clients=new Map();// peer -> {res,uid,presence,seen}. res is null for screens that poll instead of streaming.
-let seq=0,sv=0;const log=[];// recent Kuya messages, for polling screens
+// Counters start at the boot time, so screens left open across a restart (a deploy, or the host waking up) still see new messages as newer.
+let seq=Date.now(),sv=Date.now();const log=[];// recent Kuya messages, for polling screens
 const sendAll=(ev,data)=>clients.forEach(c=>c.res&&send(c.res,ev,data));
 function touch(peer,uid){let c=clients.get(peer);if(!c){c={res:null,uid,presence:{},seen:Date.now()};clients.set(peer,c);bcastPeers()}c.seen=Date.now();if(uid)c.uid=uid;return c}
 setInterval(()=>{const t=Date.now();let ch=false;clients.forEach((c,p)=>{if(!c.res&&t-c.seen>15000){clients.delete(p);ch=true}});if(ch)bcastPeers()},5000);
