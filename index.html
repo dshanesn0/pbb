@@ -128,6 +128,7 @@ aside{display:grid;gap:8px;align-content:start}
 <header>
 <svg class="eye" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/><circle cx="23" cy="14" r="2" fill="#fff"/></svg>
 <div><h1>PBB: The Takeover</h1><p id="sub">Connecting to the Big Brother House…</p></div>
+<div class="right"><span class="pill" id="who">…</span><span class="pill" id="online">0 online</span><button id="voice" type="button">Voice on</button><button id="swap" type="button" hidden>View as player</button></div>
 </header>
 <main>
 <section id="stage">
@@ -681,6 +682,7 @@ let kuyaOn=false;const EYE='<svg width="26" height="17" viewBox="0 0 52 34" aria
 function onState(snap){if(!snap.exists){if(!snap.metadata.fromCache){stateReady=true;if(mode==='kuya'){S=freshS();commit()}}refresh();return}
  if(mode==='kuya'&&(writing||pendingW)&&stateReady)return;const d=snap.data();S=Object.assign(freshS(),JSON.parse(JSON.stringify(d)));if(!snap.metadata.fromCache)stateReady=true;
  if(mode==='player')playerOnState();if(mode==='kuya'){kuyaSeePeers();if(S.auction?.open&&!aucTimer){aucEnd=Date.now()+20000;aucTimer=setInterval(aucTick,1000)}}refresh()}
+function offline(why){mode='offline';$('side').innerHTML=`<div class="card"><h2>Live house not available here</h2><p>${why}</p><p>The live version works when the house is opened from its claude.ai link by someone it has been shared with.</p></div>`;$('sub').textContent='Practice mode is available on one device.';$('who').textContent='Offline'}
 const withT=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 async function boot(){requestAnimationFrame(t=>{last=t;loop(t)});
  if(!window.claude?.use){offline('This copy of the page was opened outside claude.ai.');return}

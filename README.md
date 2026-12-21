@@ -6,14 +6,13 @@ Housemates join from a link on their phone. They don't need an account or a sign
 - `server.js`: the house server. It has no other dependencies.
 - `adapter.js`: connects each screen to the server.
 - `index.html`: Kuya's screen and the housemate screen.
-- `practice.html`: the one-device practice game.
 - `package.json`: tells the host how to start the server.
 
 ## Put it online for free (Render)
 1. **Upload the files to GitHub.**
    1. Sign in at github.com, or make a free account.
    2. Click **New repository**, name it `pbb-house`, and click **Create repository**.
-   3. Click **uploading an existing file**, drag in all 5 files, and click **Commit changes**.
+   3. Click **uploading an existing file**, drag in all 4 files, and click **Commit changes**.
 2. **Create the web service.**
    1. Go to render.com and sign up with your GitHub account.
    2. Click **New +**, then **Web Service**, and pick the `pbb-house` repository.
