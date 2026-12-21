@@ -6,13 +6,16 @@ let uid=ls('pbbw-uid');if(!uid){uid='w'+Math.random().toString(36).slice(2,10);l
 if(KUYA)uid='kuya';
 const peer=Math.random().toString(36).slice(2,12);
 let me={},peers=Object.freeze([]),peersKey='',peersCb=[],topicCb={},snapCb=[],snap=null,sv=-1,lastSeq=-1,connected=false,sendT=null,dirty=false,lastLive=0,polling=false;
-const post=b=>fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,peer,uid,token:TOKEN})}).then(r=>{if(!r.ok)throw{code:r.status===403?'not_permitted':'upstream_error'};return r.json().catch(()=>({}))});
+// A request that hangs (for example while the host restarts) is cut after 12 s, so Kuya's saves never get stuck.
+const post=b=>{const ac=typeof AbortController==='function'?new AbortController():null;const tm=ac?setTimeout(()=>ac.abort(),12000):0;return fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,peer,uid,token:TOKEN}),signal:ac?.signal}).finally(()=>clearTimeout(tm)).then(r=>{if(!r.ok)throw{code:r.status===403?'not_permitted':'upstream_error'};return r.json().catch(()=>({}))})};
 function flush(){sendT=null;if(!dirty)return;dirty=false;post({op:'presence',presence:me}).catch(()=>{dirty=true;if(!sendT)sendT=setTimeout(flush,1000)})}
 const mk=()=>({exists:snap!==null,data:()=>snap&&JSON.parse(JSON.stringify(snap)),metadata:{fromCache:false}});
 function gotPeers(raw){const key=JSON.stringify(raw);if(key===peersKey)return;peersKey=key;
  peers=Object.freeze(raw.map(p=>Object.freeze({peer:p.peer,by:p.uid,isMe:p.uid===uid,sameTab:p.peer===peer,kind:'viewer',guest:false,presence:Object.freeze(p.presence||{}),updatedAt:Date.now()})));
  peersCb.forEach(f=>{try{f({peers,joined:[],left:[],updated:[]})}catch(e){console.error(e)}})}
 function gotSnap(v,st){if(v===sv)return;sv=v;snap=st;
+ // A blank house from a restart (no epoch) is replaced by Kuya's saved copy.
+ if(KUYA&&st&&typeof st==='object'&&!st.epoch&&!Object.keys(st.members||{}).length){const bk=ls('pbbw-backup');if(bk){try{const d=JSON.parse(bk);if(d&&d.epoch){post({op:'set',path:'house/state',data:d}).catch(()=>{});return}}catch(_){}}}
  if(snap===null&&KUYA){const bk=ls('pbbw-backup');if(bk){try{post({op:'set',path:'house/state',data:JSON.parse(bk)}).catch(()=>{});return}catch(_){}}}
  snapCb.forEach(f=>f(mk()))}
 function gotEmit(m){if(typeof m.seq==='number'){if(m.seq<=lastSeq)return;lastSeq=m.seq}
