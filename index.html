@@ -484,7 +484,7 @@ function visible(o){if(!o)return false;if(o.k==='hunt')return huntVisible(o);if(
 function nearest(p){let best=null,bd=.95;for(const o of [...items,...huntItems]){if(!o.s&&!o.act)continue;if(!visible(o))continue;const cx=Math.max(o.x,Math.min(p.x,o.x+o.w)),cy=Math.max(o.y,Math.min(p.y,o.y+o.h)),d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=o}}return best}
 const label={pool:'Swim in the pool',lounger:'Lie on the lounger',table:'Look at the table',couch:'Sit on the couch',ctable:'Grab a snack',counter:'Use the counter',stove:'Cook',fridge:'Open the fridge',island:'Hang out at the island',dtable:'Sit for dinner',vanity:'Use the vanity',screen:'Look at the screen',screens:'Watch the monitors',bench:'Sit down'};
 function lbl(o){if(o.act==='clue'&&findTask(t=>t.k==='daily')&&!store.get(PK('clues'),{})[o.id])return'Search for a clue';return o.lb||label[o.k]||'Look'}
-function showPrompt(){if(near){say.style.display='block';say.innerHTML='<b>E</b> / Interact: '+esc(lbl(near))}else if(nearMate){say.style.display='block';say.innerHTML='<b>E</b> / Interact: greet '+esc(nearMate.n)}else say.style.display='none'}
+function showPrompt(){if(near){say.style.display='block';say.innerHTML='Tap it or press <b>E</b>: '+esc(lbl(near))}else if(nearMate){say.style.display='block';say.innerHTML='<b>E</b> / Interact: greet '+esc(nearMate.n)}else say.style.display='none'}
 function interact(){if(modalOpen()||mode!=='player')return;if(near)return doAct(near);if(nearMate)return greetM(nearMate.pid);sayMsg('Walk up to something or someone first.',2.5)}
 function noTask(where){msgM(where,kuya('Kuya:','There is nothing for you here yet. Wait for Kuya to give you a task.'))}
 function doAct(o){const a=o.act;if(a==='hunt')return openHunt(o);
@@ -808,7 +808,7 @@ function update(dt){const mo=modalOpen();
  others.forEach(a=>{const k=1-Math.exp(-dt*10);const d=Math.hypot(a.tx-a.x,a.ty-a.y);if(d>4){a.x=a.tx;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k}if(a.moving)a.step+=dt*12});
  if(mode!=='player'||!me||!me.n)return;
  if(!mo){let vx=pad[0],vy=pad[1];if(keys.has('arrowleft')||keys.has('a'))vx-=1;if(keys.has('arrowright')||keys.has('d'))vx+=1;if(keys.has('arrowup')||keys.has('w'))vy-=1;if(keys.has('arrowdown')||keys.has('s'))vy+=1;
-  if(vx||vy){me.path=[];goal=null;const l=Math.hypot(vx,vy),sp=4.6*dt;const nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;const fz=!canRoam();if(!hit(nx,me.y)&&(!fz||inEnt(nx,me.y)))me.x=nx;else if(fz&&!inEnt(nx,me.y))fenceMsg();if(!hit(me.x,ny)&&(!fz||inEnt(me.x,ny)))me.y=ny;else if(fz&&!inEnt(me.x,ny))fenceMsg();if(vx)me.dir=vx<0?-1:1;me.moving=true;me.step+=dt*12}else{follow(me,4.6,dt);if(!me.path.length)goal=null}}else me.moving=false;
+  if(vx||vy){me.path=[];goal=null;pendingAct=null;const l=Math.hypot(vx,vy),sp=4.6*dt;const nx=me.x+vx/l*sp,ny=me.y+vy/l*sp;const fz=!canRoam();if(!hit(nx,me.y)&&(!fz||inEnt(nx,me.y)))me.x=nx;else if(fz&&!inEnt(nx,me.y))fenceMsg();if(!hit(me.x,ny)&&(!fz||inEnt(me.x,ny)))me.y=ny;else if(fz&&!inEnt(me.x,ny))fenceMsg();if(vx)me.dir=vx<0?-1:1;me.moving=true;me.step+=dt*12}else{follow(me,4.6,dt);if(!me.path.length){goal=null;if(pendingAct){const o=pendingAct;pendingAct=null;if(visible(o)&&itemDist(o)<1.6)doAct(o)}}}}else me.moving=false;
  const ri=roomOf(me.x,me.y);if(ri>=0&&ri!==curRoom){curRoom=ri;banner.textContent=rooms[ri].n;if(!near)sayMsg('<b>'+esc(rooms[ri].n)+':</b> '+esc(rooms[ri].d),3.5);
   const gt=myTasks().find(t=>t.k==='goto'&&+t.arg===ri&&tStatus(t)!=='done');if(gt){const a=store.get(PK('arrived'),{});a[gt.id]=1;store.set(PK('arrived'),a);toast('Task done: you are in the '+rooms[ri].n,true)}refresh();pushPresence(true)}
  if(msgT>0){msgT-=dt;if(msgT<=0)showPrompt()}
@@ -826,7 +826,12 @@ document.querySelectorAll('#pad [data-d]').forEach(b=>{const d=b.dataset.d.split
 function toWorld(e){const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)*dpr,py=(e.clientY-b.top)*dpr;return[(px-cv.width/2)/(sc*T)+cam.x,(py-cv.height/2)/(sc*T)+cam.y]}
 cv.addEventListener('pointerdown',e=>{if(modalOpen())return;const[wx,wy]=toWorld(e);let pick=null,bd=.8;others.forEach(a=>{const d=Math.hypot(a.x-wx,a.y-.3-wy);if(d<bd){bd=d;pick=a}});
  if(mode==='kuya'){if(pick){sel.has(pick.pid)?sel.delete(pick.pid):sel.add(pick.pid);focusPid=pick.pid;refresh()}return}
- if(mode==='player'&&me?.n){if(pick){greetM(pick.pid);return}walkTo(Math.floor(wx),Math.floor(wy))}});
+ if(mode==='player'&&me?.n){if(pick){greetM(pick.pid);return}
+  /* Tap a thing to use it: open it if close, otherwise walk there and open it on arrival. */
+  let it=null,id=1e9;for(const o of [...items,...huntItems]){if(!(o.s||o.act)||!visible(o))continue;const p=o.k==='hunt'?.45:.2;if(wx<o.x-p||wx>o.x+o.w+p||wy<o.y-p||wy>o.y+o.h+p)continue;const d=Math.hypot(o.x+o.w/2-wx,o.y+o.h/2-wy);if(d<id){id=d;it=o}}
+  if(it){if(itemDist(it)<1.3){pendingAct=null;doAct(it);return}if(!canRoam()&&!inEnt(it.x+it.w/2,it.y+it.h/2)){fenceMsg();return}pendingAct=it;walkItem(it);if(!me.path.length&&itemDist(it)>=1.3){pendingAct=null;sayMsg('Kuya: you cannot reach that from here.',2.5)}return}
+  pendingAct=null;walkTo(Math.floor(wx),Math.floor(wy))}});
+let pendingAct=null;function itemDist(o){const cx=Math.max(o.x,Math.min(me.x,o.x+o.w)),cy=Math.max(o.y,Math.min(me.y,o.y+o.h));return Math.hypot(me.x-cx,me.y-cy)}
 
 /* ---------- live wiring ---------- */
 let kuyaOn=false,arrivals=[];const EYE='<svg width="26" height="17" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/></svg>';function onPeers(list){const seen=new Set();let kuyaHere=false;const arr=[];
