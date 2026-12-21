@@ -121,6 +121,9 @@ aside{display:grid;gap:8px;align-content:start}
 @media(max-width:600px){header{padding:5px 10px;gap:6px;flex-wrap:nowrap}header h1{font-size:18px}header>svg{width:30px;height:auto}header p{font-size:12px}header .right{gap:4px;flex-wrap:nowrap;margin-left:auto}header a,#online{display:none}header .pill{font-size:12px;padding:2px 8px;white-space:nowrap}header button{min-height:32px;font-size:12px;padding:2px 8px}
 #banner{top:auto;bottom:10px;left:auto;right:10px;transform:none;font-size:14px;padding:5px 10px}.tools{left:8px;right:8px;max-width:none;justify-content:center;top:8px}.tools button{min-height:38px;padding:4px 10px;font-size:14px}
 #toasts{top:56px;bottom:auto;right:8px;left:8px;max-width:none;justify-items:center}#kmsg{top:56px!important}#say{left:8px!important;right:8px;bottom:auto;top:56px;font-size:13px}}
+.kstat{display:flex;gap:10px;align-items:center;border-radius:12px;padding:8px 12px;background:#555;color:#fff;font-size:14px;line-height:1.3}.kstat.on{background:#111}.kstat.on b{color:var(--gold)}.kstat svg{flex:none}
+#keye{position:absolute;left:10px;top:10px;display:none;align-items:center;gap:6px;background:#111d;color:#fff;border:2px solid var(--gold);border-radius:999px;padding:4px 12px 4px 8px;font:800 14px/1 'Baloo 2',sans-serif;pointer-events:none;z-index:3}
+@media(max-width:600px){#keye{top:56px}}
 </style></head><body>
 <header>
 <svg class="eye" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/><circle cx="23" cy="14" r="2" fill="#fff"/></svg>
@@ -133,7 +136,7 @@ aside{display:grid;gap:8px;align-content:start}
 <div id="banner">Big Brother House</div>
 <div class="tools" id="tools"></div>
 <div id="auc"></div>
-<div id="kmsg" role="status" aria-live="polite"></div>
+<div id="kmsg" role="status" aria-live="polite"></div><div id="keye"></div>
 <div id="pad" aria-label="Movement pad">
 <button class="x" tabindex="-1"></button><button data-d="0,-1" aria-label="Up">▲</button><button class="x" tabindex="-1"></button>
 <button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button>
@@ -511,7 +514,7 @@ function renderPlayerSide(){const side=$('side');if(document.activeElement&&side
  else if(ptab==='ask'){const reqs=store.get(PK('reqs'),[]).slice(-8).reverse();body=`<div class="card"><h2>Ask Kuya</h2><label for="ak">Request</label><select id="ak" class="full">${ASKS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select><label for="at">Housemate (for a Kuya Call)</label><select id="at" class="full"><option value="">None</option>${Object.entries(S.members).filter(([p])=>p!==me.pid).map(([p,x])=>`<option value="${esc(p)}">${esc(x.n)}</option>`).join('')}</select><label for="an">Message</label><textarea id="an" maxlength="200" placeholder="Example: Kuya, can I have a hint for the Three Locks?"></textarea><div class="row"><button class="pri" data-ask>Send to Kuya</button></div></div>
  <div class="card"><h2>My requests</h2>${reqs.length?`<ul class="tlist">${reqs.map(r=>{const d=S.dec[r.id];const s=d?(d.ok?'done':'redo'):'sent';return`<li><span class="t">${esc(r.t)}</span><span class="st ${s}">${d?(d.ok?'Approved':'Declined'):'Waiting'}</span></li>`}).join('')}</ul>`:'<p class="hint">No requests yet.</p>'}</div>`}
  else body=`<div class="card"><h2>Go to a room</h2><canvas id="mini" width="192" height="136" aria-label="Mini map. Click a spot to walk there."></canvas><div id="rooms">${rooms.map((r,i)=>`<button type="button" data-room="${i}" class="${i===curRoom?'here':''}">${r.sh}</button>`).join('')}</div></div>`;
- side.innerHTML=`<div class="card"><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${ptab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>${body}`;
+ side.innerHTML=`<div class="card"><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${ptab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div><div class="kstat ${kuyaOn?'on':''}">${EYE}<span>${kuyaOn?'<b>Kuya is online</b> and watching the house':'<b>Kuya is not here yet</b>. Tasks and approvals start when Kuya opens the control room.'}</span></div>${body}`;
  side.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ptab=b.dataset.tab;renderPlayerSide()});
  side.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=myTasks().find(x=>x.id===b.dataset.go);if(!t)return;if(t.k==='goto')return goRoom(t.arg);walkItem(locItem(TK[t.k]?.[2]))});
  side.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{const t=myTasks().find(x=>x.id===b.dataset.done);if(t)submit(t,0,'Done')});
@@ -669,13 +672,13 @@ cv.addEventListener('pointerdown',e=>{if(modalOpen())return;const[wx,wy]=toWorld
  if(mode==='player'&&me?.n){if(pick){greetM(pick.pid);return}walkTo(Math.floor(wx),Math.floor(wy))}});
 
 /* ---------- live wiring ---------- */
-let kuyaOn=false;function onPeers(list){const seen=new Set();let kuyaHere=false;
+let kuyaOn=false;const EYE='<svg width="26" height="17" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/></svg>';function onPeers(list){const seen=new Set();let kuyaHere=false;
  for(const p of list){if(p.sameTab)continue;const pr=p.presence||{};if(pr.role==='kuya'){kuyaHere=true;continue}if(pr.role!=='player'||typeof pr.x!=='number'||!pr.pid)continue;seen.add(p.peer);
   let a=others.get(p.peer);const fresh=!a;if(!a){a={peer:p.peer,x:pr.x,y:pr.y,step:0};others.set(p.peer,a)}
   Object.assign(a,{pid:String(pr.pid).slice(0,80),n:String(pr.n||'Housemate').slice(0,14),g:pr.g==='f'?'f':'m',a:pr.a==='child'?'child':'parent',c:/^#[0-9a-f]{6}$/i.test(pr.c)?pr.c:'#999999',hr:/^#[0-9a-f]{6}$/i.test(pr.hr)?pr.hr:'#222222',sk:/^#[0-9a-f]{6}$/i.test(pr.sk)?pr.sk:'#c98d5f',tx:+pr.x||0,ty:+pr.y||0,dir:pr.d===-1?-1:1,moving:!!pr.mv,rm:pr.rm|0,reqs:Array.isArray(pr.reqs)?pr.reqs.slice(0,6):[],bid:pr.bid&&typeof pr.bid==='object'?pr.bid:null});
   const sy=pr.say;if(sy&&typeof sy.t==='string'&&sy.ts!==a.sayTs){a.sayTs=sy.ts;if(!fresh||Date.now()-sy.ts<6000){a.bubble={t:sy.t.slice(0,24),until:performance.now()+5000};if(mode==='player'&&me&&(sy.to===me.pid||(!sy.to&&Math.hypot(pr.x-me.x,pr.y-me.y)<5)))toast(a.n+' says: '+sy.t.slice(0,24))}}}
  [...others.keys()].forEach(k=>{if(!seen.has(k))others.delete(k)});
- kuyaOn=kuyaHere;if(mode==='kuya')kuyaSeePeers();refresh()}
+ if(kuyaOn!==kuyaHere&&mode==='player')toast(kuyaHere?'Kuya is now online':'Kuya left the control room');kuyaOn=kuyaHere;{const e=$('keye');if(e){e.innerHTML=EYE+'Kuya is watching';e.style.display=mode==='player'&&kuyaHere?'flex':'none'}}if(mode==='kuya')kuyaSeePeers();refresh()}
 function onState(snap){if(!snap.exists){if(!snap.metadata.fromCache){stateReady=true;if(mode==='kuya'){S=freshS();commit()}}refresh();return}
  if(mode==='kuya'&&(writing||pendingW)&&stateReady)return;const d=snap.data();S=Object.assign(freshS(),JSON.parse(JSON.stringify(d)));if(!snap.metadata.fromCache)stateReady=true;
  if(mode==='player')playerOnState();if(mode==='kuya'){kuyaSeePeers();if(S.auction?.open&&!aucTimer){aucEnd=Date.now()+20000;aucTimer=setInterval(aucTick,1000)}}refresh()}
