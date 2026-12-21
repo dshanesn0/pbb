@@ -128,6 +128,7 @@ aside{display:grid;gap:8px;align-content:start}
 .poster .quote{font:800 19px/1.3 'Baloo 2',sans-serif;color:var(--gold)}.poster .src{font-size:13px;opacity:.75}.poster h2{color:var(--gold)!important}
 .idc{display:flex;gap:14px;align-items:center;text-align:left;background:#ffffff14;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:8px 0}.idc .dot{width:44px;height:44px;flex:none}.idn{font:900 26px/1 'Baloo 2',sans-serif;color:var(--gold)}
 .phase.done{opacity:.8}.phase.next{border-color:var(--red);box-shadow:0 0 0 2px #c8102e33}
+#kmsg .kx{position:absolute;top:6px;right:10px;font-size:18px;opacity:.7}
 </style></head><body>
 <header>
 <svg class="eye" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/><circle cx="23" cy="14" r="2" fill="#fff"/></svg>
@@ -392,15 +393,16 @@ let kVoice=null;function pickVoice(){if(!window.speechSynthesis)return null;cons
  const score=v=>(MALE.test(v.name+' '+v.voiceURI)?10:0)-(FEMALE.test(v.name+' '+v.voiceURI)?10:0)+(/en-(US|GB|PH|AU)/i.test(v.lang)?2:0)+(v.localService?1:0);
  return kVoice=[...vs].sort((a,b)=>score(b)-score(a))[0]}
 if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice)}
+function hush(){try{window.speechSynthesis?.cancel()}catch(e){}}
 async function speak(text){if(!voiceOn||!text||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(String(text).slice(0,1900));const v=kVoice||pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=1;u.pitch=MALE.test(v?.name||'')?.7:.5;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let kmT=null;
-function showKuya(text){const k=$('kmsg');k.innerHTML='<b><svg width="30" height="20" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/></svg>Kuya</b><p></p>';k.querySelector('p').textContent=text;k.style.display='block';clearTimeout(kmT);kmT=setTimeout(()=>k.style.display='none',Math.min(25000,4000+text.length*70));speak(text)}
-$('kmsg').addEventListener('click',()=>{$('kmsg').style.display='none'});
+function showKuya(text){const k=$('kmsg');k.innerHTML='<b><svg width="30" height="20" viewBox="0 0 52 34" aria-hidden="true"><path d="M2 17Q26-6 50 17Q26 40 2 17Z" fill="#fff"/><circle cx="26" cy="17" r="9" fill="#1f8fe0"/><circle cx="26" cy="17" r="4.5" fill="#111"/></svg>Kuya</b><p></p>';k.querySelector('p').textContent=text;k.insertAdjacentHTML('beforeend','<span class="kx" aria-hidden="true">✕</span>');k.style.display='block';clearTimeout(kmT);kmT=setTimeout(()=>k.style.display='none',Math.min(25000,4000+text.length*70));speak(text)}
+$('kmsg').addEventListener('click',()=>{$('kmsg').style.display='none';hush()});
 $('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'Voice on':'Voice off';if(!voiceOn){try{tts?.stop();speechSynthesis?.cancel()}catch(e){}}});
 const mbox=$('mbox');let mTimer=null;
 const modalOpen=()=>!$('modal').hidden;
 function openM(html,mount,dark){clearInterval(mTimer);mbox.className=dark?'dark':'';mbox.innerHTML=html;$('modal').hidden=false;keys.clear();pad=[0,0];if(me)me.path=[];goal=null;say.style.display='none';mount&&mount(mbox);const f=mbox.querySelector('input,textarea,.pri,button');f&&f.focus({preventScroll:true});mbox.scrollTop=0}
-function closeM(){clearInterval(mTimer);$('modal').hidden=true;mbox.innerHTML='';refresh()}
+function closeM(keepVoice){clearInterval(mTimer);if(keepVoice!==true)hush();$('modal').hidden=true;mbox.innerHTML='';refresh()}
 const on=(sel,fn)=>{const el=mbox.querySelector(sel);if(el)el.onclick=fn;return el};
 const kuya=(t,b,i)=>`<div class="kuya"><b>${t}</b>${b}${i?`<i>${i}</i>`:''}</div>`;
 function msgM(title,body){openM(`<h2>${title}</h2>${body}<div class="row"><button class="pri" data-x>Okay, Kuya</button></div>`,()=>on('[data-x]',closeM))}
@@ -436,9 +438,9 @@ function playerGate(){if(mode!=='player'||!me||evicted||!stateReady)return;
  const ph=S.phase||0,seen=store.get(PK('phseen'),0),mark=n=>store.set(PK('phseen'),Math.max(store.get(PK('phseen'),0),n));
  if(gateOn&&!modalOpen())gateOn=null;
  if(!me.n){
-  if(ph<1){if(gateOn!=='wait'){if(modalOpen())closeM();poster('wait',`<p class="tag">Big Brother House</p><h2>The house is not open yet</h2><p>Stay on this page. Kuya will start soon.</p>`)}return}
-  if(ph===1){if(gateOn!=='missing'){if(modalOpen())closeM();poster('missing',missingHtml())}return}
-  if(gateOn==='capture'||(modalOpen()&&!gateOn))return;if(modalOpen())closeM();
+  if(ph<1){if(gateOn!=='wait'){if(modalOpen())closeM(true);poster('wait',`<p class="tag">Big Brother House</p><h2>The house is not open yet</h2><p>Stay on this page. Kuya will start soon.</p>`)}return}
+  if(ph===1){if(gateOn!=='missing'){if(modalOpen())closeM(true);poster('missing',missingHtml())}return}
+  if(gateOn==='capture'||(modalOpen()&&!gateOn))return;if(modalOpen())closeM(true);
   poster('capture',captureHtml(),'Enter the house',()=>{mark(2);register()});return}
  if(modalOpen())return;
  if(ph>=1&&seen<1)return poster('missing',missingHtml(),'Continue',()=>{mark(1);playerGate()});
